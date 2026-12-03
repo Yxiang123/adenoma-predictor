@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08693C">
+<title>结直肠腺瘤风险预测（研究版 v1.4.1）</title>
+<style>
+:root{
+  --green:#08693C; --ink:#1F2321; --muted:#5E6A63;
+  --line:#DCE5DF; --bg:#F6F9F7; --card:#FFFFFF; --warn:#B7791F;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.6;
+  -webkit-font-smoothing:antialiased; padding-bottom:40px;
+}
+header{
+  background:linear-gradient(180deg,#0A7A45 0%,#08693C 100%); color:#fff;
+  padding:22px 18px 20px;
+}
+header .kicker{font-size:12px;letter-spacing:.14em;opacity:.82;margin-bottom:6px}
+header h1{margin:0;font-size:21px;font-weight:700;letter-spacing:.01em}
+header .sub{margin-top:8px;font-size:13px;opacity:.9}
+header .ver{
+  display:inline-block;margin-top:12px;padding:2px 10px;border-radius:999px;
+  background:rgba(255,255,255,.16);font-size:12px;letter-spacing:.04em;
+}
+main{max-width:720px;width:100%;margin:0 auto;padding:16px 14px 0}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px 14px 6px;margin-bottom:14px;overflow:hidden;
+}
+.card > h2{
+  font-size:13px;color:var(--green);margin:0 0 2px;font-weight:700;
+  letter-spacing:.02em;
+}
+.card > .hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EFF3F0}
+.field:first-of-type{border-top:none}
+.field label{min-width:0;font-size:14px;overflow-wrap:anywhere}
+.field label small{color:var(--muted);font-weight:400;margin-left:4px;font-size:12px}
+.field .ctl{display:flex;align-items:center;gap:6px;justify-content:flex-end;min-width:0}
+input[type=number],select{
+  font:inherit;font-size:15px;color:var(--ink);
+  padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+  background:#fff;width:118px;text-align:right;
+  appearance:none;-webkit-appearance:none;
+}
+select{width:134px;text-align:left;background-image:none}
+@media (max-width:560px){
+  .unit{display:none}
+  input[type=number]{width:100px}
+  select{width:116px}
+  .auto{min-width:100px}
+}
+input[type=number]:focus,select:focus{outline:2px solid rgba(8,105,60,.25);border-color:var(--green)}
+.unit{font-size:12px;color:var(--muted);min-width:34px}
+.auto{
+  font-size:13px;color:var(--green);background:#EEF6F1;border:1px dashed var(--line);
+  border-radius:9px;padding:8px 12px;min-width:132px;text-align:right;
+}
+.actions{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(246,249,247,0) 0%,var(--bg) 40%);
+  padding:14px 0 10px;margin-top:6px}
+button{
+  font:inherit;font-size:16px;font-weight:700;width:100%;padding:14px;
+  border:none;border-radius:12px;background:var(--green);color:#fff;cursor:pointer;
+  box-shadow:0 6px 16px rgba(8,105,60,.22);
+}
+button:active{transform:translateY(1px)}
+button.ghost{background:#fff;color:var(--green);border:1px solid var(--line);box-shadow:none;font-weight:600;font-size:14px;padding:11px;margin-top:8px}
+.results{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:14px}
+@media(min-width:600px){.results{grid-template-columns:1fr 1fr}}
+.r{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;
+}
+.r.primary{border-color:var(--green);box-shadow:0 6px 18px rgba(8,105,60,.10)}
+.r .t{font-size:13px;color:var(--muted);margin-bottom:2px}
+.r .big{font-size:40px;font-weight:700;color:var(--green);line-height:1.1;letter-spacing:-.01em}
+.r .big span{font-size:18px;font-weight:600;margin-left:2px}
+.r .meta{font-size:11.5px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid #EFF3F0;line-height:1.5}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;margin-top:8px}
+.b-low{background:#EAF5EE;color:#1B6E43}
+.b-mid{background:#FDF3E3;color:#9A6516}
+.b-high{background:#FBE9E7;color:#A23B2E}
+.b-na{background:#EEF1EF;color:#5E6A63}
+.warn{background:#FDF8EC;border:1px solid #F0E2C4;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#7A5A18;margin-bottom:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.75}
+.note b{color:var(--ink)}
+.note p{margin:0 0 8px}
+.foot{text-align:center;font-size:11.5px;color:#8C9891;padding:18px 10px 4px;line-height:1.7}
+details{border-top:1px solid #EFF3F0;padding:10px 0 8px}
+details summary{cursor:pointer;font-size:13px;color:var(--green);font-weight:600}
+details .body{font-size:12px;color:var(--muted);line-height:1.75;padding-top:8px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;
+  background:#F2F6F4;padding:1px 5px;border-radius:5px;color:#26543C}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">COLORECTAL ADENOMA · RISK CALCULATOR</div>
+  <h1>结肠镜前结直肠腺瘤风险预测</h1>
+  <div class="sub">基于中心 1 单中心队列开发 · 输入常规临床与实验室资料即时估算</div>
+  <span class="ver">研究版 v1.4.1</span>
+</header>
+
+<main>
+  <div class="card" id="population">
+    <h2>研究人群 · 纳入与排除标准</h2>
+    <p class="hint">仅适用于符合下列标准、已完成肠道准备并接受结肠镜检查的成人</p>
+    <details open>
+      <summary>完整纳入与排除标准</summary>
+      <div class="body">
+        <b>纳入标准</b>　① 年龄 ≥ 18 岁；② 波士顿肠道准备评分（BBPS）≥ 6 分，肠道准备充分；③ 已签署知情同意书。<br>
+        <b>排除标准</b>　① 临床资料或实验室检查资料缺失；② 既往恶性肿瘤、炎症性肠病；③ 长期使用糖皮质激素等药物；
+        ④ 既往消化道息肉治疗史。<br>
+        <b>入组流程</b>　初筛纳入 807 例 → 剔除未行粪便隐血检查 100 例 → <b>707 例</b>进入完整版模型。
+        若未行粪便隐血，请改用简化版。<b>不符合上述任一标准者，本页结果不适用。</b>
+      </div>
+    </details>
+  </div>
+
+  <div class="card" id="form">
+    <h2>基本信息</h2>
+    <p class="hint">留空的项按开发队列中位数补齐，并会在结果中标注</p>
+
+    <div class="field">
+      <label>年龄<small>岁</small></label>
+      <div class="ctl"><input id="age" type="number" inputmode="numeric" min="18" max="100" step="1" placeholder="58"></div>
+    </div>
+    <div class="field">
+      <label>性别</label>
+      <div class="ctl">
+        <select id="male">
+          <option value="">请选择</option>
+          <option value="1">男</option>
+          <option value="0">女</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>慢性萎缩性胃炎<small>胃镜诊断</small></label>
+      <div class="ctl">
+        <select id="cag">
+          <option value="">未知</option>
+          <option value="0">无</option>
+          <option value="1">有</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>血常规</h2>
+    <p class="hint">PLR 由血小板与淋巴细胞自动计算</p>
+    <div class="field">
+      <label>血红蛋白<small>g/L</small></label>
+      <div class="ctl"><input id="hgb" type="number" inputmode="decimal" min="30" max="220" step="1" placeholder="132"><span class="unit">g/L</span></div>
+    </div>
+    <div class="field">
+      <label>血小板计数<small>×10⁹/L</small></label>
+      <div class="ctl"><input id="plt" type="number" inputmode="decimal" min="20" max="800" step="1" placeholder="228"><span class="unit">×10⁹/L</span></div>
+    </div>
+    <div class="field">
+      <label>淋巴细胞计数<small>×10⁹/L</small></label>
+      <div class="ctl"><input id="l" type="number" inputmode="decimal" min="0.1" max="10" step="0.01" placeholder="1.75"><span class="unit">×10⁹/L</span></div>
+    </div>
+    <div class="field">
+      <label>PLR<small>自动</small></label>
+      <div class="ctl"><div class="auto" id="plrOut">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>生化</h2>
+    <p class="hint">缺失时按开发队列中位数补齐</p>
+    <div class="field">
+      <label>空腹血糖<small>mmol/L</small></label>
+      <div class="ctl"><input id="fpg" type="number" inputmode="decimal" min="2" max="30" step="0.01" placeholder="5.50"><span class="unit">mmol/L</span></div>
+    </div>
+    <div class="field">
+      <label>尿酸<small>μmol/L</small></label>
+      <div class="ctl"><input id="ua" type="number" inputmode="numeric" min="80" max="900" step="1" placeholder="315"><span class="unit">μmol/L</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>粪便隐血</h2>
+    <p class="hint">只在肠镜前完成时才有意义；未做请留空</p>
+    <div class="field">
+      <label>粪便隐血</label>
+      <div class="ctl">
+        <select id="ob">
+          <option value="">未做 / 未知</option>
+          <option value="0">阴性</option>
+          <option value="1">阳性（含弱阳性）</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="calc">计算风险</button>
+    <button id="reset" class="ghost">清空重填</button>
+  </div>
+
+  <div id="warnBox"></div>
+  <div id="resultBox"></div>
+
+  <div class="card">
+    <h2>模型说明</h2>
+    <details open>
+      <summary>完整版（8 项）</summary>
+      <div class="body">
+        中心 1 队列 <b>707 例</b>（事件 345，48.8%）拟合。变量：年龄、男性、慢性萎缩性胃炎、
+        血红蛋白、PLR、空腹血糖、尿酸、粪便隐血阳性。<br>
+        表观 AUC <b>0.755</b>；5 折 × 10 次重复交叉验证 <b>0.742</b>；Bootstrap 乐观度校正 0.744；
+        校准 Emax 0.042、Brier 0.202，Hosmer-Lemeshow P=0.068。<br>
+        风险三分位：低危 &lt;36.2%、中危 36.2–59.6%、高危 &gt;59.6%（对应实测腺瘤率 23.3% / 46.0% / 77.1%）。<br>
+        肺结节曾作为候选变量评估（≥5 mm 校正年龄性别等后 OR 1.42，P=0.054），因缺乏共通的生物学通路与
+        文献支持、且胸部 CT 非结肠镜前常规检查，最终未纳入。<br>
+        <b>v1.4 变化</b>：去掉肺结节（10 项 → 8 项），因不再要求胸部 CT，队列由 518 例增至 707 例。
+      </div>
+    </details>
+    <details>
+      <summary>简化版（4 项）</summary>
+      <div class="body">
+        中心 1 全样本 <b>807 例</b>（事件 419）拟合，只用各中心都能拿到的四项：年龄、性别、血红蛋白、PLR。<br>
+        表观 AUC 0.711；5×5 重复交叉验证 <b>0.704</b>。<br>
+        在中心 2 诊断人群（348 例）上外部验证 AUC <b>0.682</b>（95%CI 0.623–0.740）。<br>
+        适用：拿不到隐血或生化结果时使用；判别力低于完整版。
+      </div>
+    </details>
+    <details>
+      <summary>计算方式</summary>
+      <div class="body">
+        完整版与简化版均为多变量 logistic 回归，输出为“若现在做结肠镜、病理为腺瘤”的预测概率。<br>
+        为保护未发表的研究成果，本页面不公开逐项回归系数；需要复核、复现或合作研究者，请联系作者获取完整系数与拟合脚本。
+        隐血以“阴性”为参照，连续变量按原始值线性进入模型。
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      <p><b>适用边界.</b> 开发队列为中心 1 结肠镜受检者（腺瘤率 48.8%，属高风险临床人群）。
+      换到腺瘤率更低的人群，概率会被系统性高估，使用时必须本地再校准。</p>
+      <p><b>尚未完成.</b> 中心 3 外部验证未做；两中心的粪便隐血检测指征不同，不可直接互换。</p>
+      <p><b>隐私.</b> 页面为纯静态单文件，计算全部在本机浏览器内完成，<b>不上传、不联网、不保存</b>，关闭页面即清除。</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    研究用途原型，不构成诊断或治疗建议，不用于筛查决策。<br>
+    v1.4.1 · 模型导出 2026-12-03 · 中心 1 单中心队列
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var FULL = {
+    id:"full", name:"完整版 · 8 项",
+    vars:["age","male","cag","hgb","plr","fpg","ua","ob"],
+    intercept:-5.329823,
+    coef:{age:0.049226, male:0.488068, cag:0.541890, hgb:0.006071, plr:-0.003276,
+          fpg:0.106643, ua:0.003061, ob:1.092229},
+    median:{age:58, male:0, cag:0, hgb:132, plr:127.902, fpg:5.49, ua:315, ob:0},
+    n:707, events:345, aucApp:0.7545, aucCv:0.7423, aucSd:0.0487,
+    cutLow:0.362, cutHigh:0.596
+  };
+
+  var SIMPLE = {
+    id:"simple", name:"简化版 · 4 项",
+    vars:["age","male","hgb","plr"],
+    intercept:-4.202139,
+    coef:{age:0.057141, male:0.799287, hgb:0.008088, plr:-0.002746},
+    median:{age:58, male:0, hgb:132, plr:128.205},
+    n:807, events:419, aucApp:0.7105, aucCv:0.7043, aucSd:0.0347,
+    cutLow:0.40, cutHigh:0.60
+  };
+
+  var LABEL = {age:"年龄", male:"性别", cag:"萎缩性胃炎", hgb:"血红蛋白", plr:"PLR",
+               fpg:"空腹血糖", ua:"尿酸", ob:"粪便隐血"};
+
+  var $ = function(id){ return document.getElementById(id); };
+  function num(v){
+    if(v===null||v===undefined||v==="") return null;
+    var x = Number(String(v).trim().replace(/[^\d.\-]/g,""));
+    return isFinite(x) ? x : null;
+  }
+
+  function readInputs(){
+    var raw = {
+      age:$("age").value, male:$("male").value, cag:$("cag").value,
+      hgb:$("hgb").value, plt:$("plt").value, l:$("l").value,
+      fpg:$("fpg").value, ua:$("ua").value,
+      ob:$("ob").value
+    };
+    var v = {
+      age:num(raw.age), male:num(raw.male), cag:num(raw.cag),
+      hgb:num(raw.hgb), fpg:num(raw.fpg), ua:num(raw.ua), ob:num(raw.ob)
+    };
+    var plt = num(raw.plt), lym = num(raw.l);
+    v.plr = (plt!=null && lym!=null && lym>0) ? plt/lym : null;
+    v.plt = plt; v.l = lym;
+    return v;
+  }
+
+  function updatePlr(){
+    var plt = num($("plt").value), lym = num($("l").value);
+    var out = $("plrOut");
+    if(plt!=null && lym!=null && lym>0){
+      out.textContent = (plt/lym).toFixed(1);
+      out.style.color = "#08693C";
+    } else {
+      out.textContent = "—";
+      out.style.color = "#5E6A63";
+    }
+  }
+
+  function predict(model, v){
+    var lp = model.intercept, used = [], missing = [];
+    for(var i=0;i<model.vars.length;i++){
+      var k = model.vars[i], x = v[k];
+      if(x===null || x===undefined){ x = model.median[k]; missing.push(k); }
+      lp += model.coef[k]*x;
+      used.push(k);
+    }
+    return { p: 1/(1+Math.exp(-lp)), lp: lp, missing: missing };
+  }
+
+  function band(model, p){
+    if(p < model.cutLow)  return {cls:"b-low",  text:"低危"};
+    if(p < model.cutHigh) return {cls:"b-mid",  text:"中危"};
+    return {cls:"b-high", text:"高危"};
+  }
+
+  function card(model, res, primary){
+    var pct = (res.p*100);
+    var b = band(model, res.p);
+    var missTxt = res.missing.length
+      ? "已按中位数补齐：" + res.missing.map(function(k){ return LABEL[k]||k; }).join("、")
+      : "所有变量均已填写";
+    return '<div class="r'+(primary?' primary':'')+'">'
+      + '<div class="t">'+model.name+'</div>'
+      + '<div class="big">'+pct.toFixed(1)+'<span>%</span></div>'
+      + '<div><span class="badge '+b.cls+'">'+b.text+'</span></div>'
+      + '<div class="meta">开发 '+model.n+' 例 / 事件 '+model.events
+      + ' ｜ 表观 AUC '+model.aucApp.toFixed(3)
+      + ' ｜ CV AUC '+model.aucCv.toFixed(3)
+      + '<br>' + missTxt + '</div></div>';
+  }
+
+  function run(){
+    var v = readInputs();
+    var warn = [], html = "";
+
+    var readyFull = (v.age!=null && v.male!=null && v.hgb!=null && v.plr!=null
+                     && v.cag!=null && v.fpg!=null && v.ua!=null && v.ob!=null);
+    var resFull = predict(FULL, v);
+    var resSimple = predict(SIMPLE, v);
+
+    if(!readyFull){
+      warn.push("完整版需要 8 项齐全（含萎缩性胃炎、空腹血糖、尿酸、隐血）；"
+              + "当前缺失项已按开发队列中位数补齐，结果仅供演示，不建议据此解读。");
+    }
+    if(v.age==null || v.male==null){
+      warn.push("至少需要填写年龄和性别。");
+    }
+
+    html += '<div class="results">'
+         + card(FULL, resFull, readyFull)
+         + card(SIMPLE, resSimple, false)
+         + '</div>';
+
+    html += '<div class="card"><div class="note">'
+         + '<p><b>怎么读这个数.</b> 完整版阈值参考：&lt;36.2% 低危、36.2–59.6% 中危、&gt;59.6% 高危'
+         + '（对应开发队列实测腺瘤率 23.3% / 46.0% / 77.1%）。数值是“若现在做肠镜，'
+         + '病理为腺瘤的概率”，不是“必须做肠镜”的判断。</p>'
+         + '</div></div>';
+
+    $("warnBox").innerHTML = warn.length
+      ? '<div class="warn">' + warn.join("<br>") + '</div>' : "";
+    $("resultBox").innerHTML = html;
+    $("resultBox").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function reset(){
+    ["age","hgb","plt","l","fpg","ua"].forEach(function(k){ $(k).value=""; });
+    ["male","cag","ob"].forEach(function(k){ $(k).value=""; });
+    $("plrOut").textContent = "—";
+    $("resultBox").innerHTML = "";
+    $("warnBox").innerHTML = "";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  ["plt","l"].forEach(function(k){
+    $(k).addEventListener("input", updatePlr);
+  });
+  $("calc").addEventListener("click", run);
+  $("reset").addEventListener("click", reset);
+  updatePlr();
+
+  /* 供自动化测试调用 */
+  window.__model = {FULL:FULL, SIMPLE:SIMPLE, predict:predict, readInputs:readInputs};
+})();
+</script>
+</body>
+</html>
