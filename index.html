@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08693C">
-<title>结直肠腺瘤风险预测（研究版 v1.4.1）</title>
+<title>结直肠腺瘤风险预测（研究版 v1.7.1）</title>
 <style>
 :root{
   --green:#08693C; --ink:#1F2321; --muted:#5E6A63;
@@ -96,6 +96,47 @@ details summary{cursor:pointer;font-size:13px;color:var(--green);font-weight:600
 details .body{font-size:12px;color:var(--muted);line-height:1.75;padding-top:8px}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;
   background:#F2F6F4;padding:1px 5px;border-radius:5px;color:#26543C}
+input[type=text]{
+  font:inherit;font-size:14px;color:var(--ink);padding:8px 10px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;width:150px;text-align:left;
+}
+.recbtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.recbtns button{width:auto;flex:1;padding:12px 10px;font-size:14px;font-weight:700}
+button.danger{background:#fff;color:#A23B2E;border:1px solid #F0D5D1;box-shadow:none}
+.recwrap{overflow-x:auto;margin:10px 0 6px;border:1px solid var(--line);border-radius:10px}
+table.rec{border-collapse:collapse;font-size:11.5px;width:100%}
+table.rec th,table.rec td{padding:6px 8px;border-bottom:1px solid #EFF3F0;white-space:nowrap;text-align:left}
+table.rec tr:last-child td{border-bottom:none}
+table.rec th{background:#F6F9F7;color:var(--green);font-weight:700}
+table.rec select{padding:4px 6px;font-size:11.5px;width:118px;border-radius:6px}
+table.rec input.other{display:none;margin-top:4px;width:118px;padding:3px 6px;font-size:11px;border-radius:6px}
+table.rec input.other.on{display:block}
+.sublab{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.patwarn{font-size:12px;color:#9A6516;margin:2px 0 8px}
+.mask{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:6px 0 2px}
+.mask input{width:15px;height:15px;accent-color:#08693C}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700}
+.tag.wait{background:#FDF3E3;color:#9A6516}
+.tag.ok{background:#EAF5EE;color:#1B6E43}
+.foldcard{padding:0}
+.foldcard .fold{padding:0}
+.fold > summary{
+  font-size:13.5px;color:var(--green);font-weight:700;padding:14px;
+  cursor:pointer;letter-spacing:.02em;list-style:none;
+}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary::before{content:"▸ ";color:var(--green)}
+.fold[open] > summary::before{content:"▾ "}
+.fold[open] > summary{border-bottom:1px solid #EFF3F0}
+.fold > .body{padding:12px 14px 14px}
+table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;background:#fff;
+  color:#A23B2E;border:1px solid #F0D5D1;box-shadow:none;font-weight:600}
+.cnt{display:inline-block;padding:1px 8px;border-radius:999px;background:#EEF6F1;color:var(--green);
+  font-size:12px;font-weight:700;margin-left:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#08693C;color:#fff;
+  padding:10px 18px;border-radius:10px;font-size:13.5px;z-index:99;opacity:0;pointer-events:none;
+  transition:opacity .18s;box-shadow:0 6px 18px rgba(8,105,60,.25)}
+.toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -103,7 +144,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   <div class="kicker">COLORECTAL ADENOMA · RISK CALCULATOR</div>
   <h1>结肠镜前结直肠腺瘤风险预测</h1>
   <div class="sub">基于中心 1 单中心队列开发 · 输入常规临床与实验室资料即时估算</div>
-  <span class="ver">研究版 v1.4.1</span>
+  <span class="ver">研究版 v1.7.1</span>
 </header>
 
 <main>
@@ -126,6 +167,33 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
     <h2>基本信息</h2>
     <p class="hint">留空的项按开发队列中位数补齐，并会在结果中标注</p>
 
+    <div class="field" id="modeField">
+      <label>使用场景</label>
+      <div class="ctl">
+        <select id="mode">
+          <option value="中心1">中心1（留存）</option>
+          <option value="中心2">中心2（留存）</option>
+          <option value="中心3">中心3（留存）</option>
+          <option value="个人">个人（不保存）</option>
+        </select>
+      </div>
+    </div>
+    <input type="hidden" id="site" value="中心1">
+
+    <div id="nameWrap">
+      <div class="field">
+        <label>患者姓名<small>必填，仅存本机</small></label>
+        <div class="ctl"><input id="name" type="text" placeholder="用于回填病理" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label>住院号 / 检查号<small>可选</small></label>
+        <div class="ctl"><input id="mrn" type="text" placeholder="同名时用来区分" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <p class="hint" id="personalHint" style="display:none;color:#9A6516">
+      个人模式：不记录姓名，不保存任何数据，关闭页面即清除。
+    </p>
     <div class="field">
       <label>年龄<small>岁</small></label>
       <div class="ctl"><input id="age" type="number" inputmode="numeric" min="18" max="100" step="1" placeholder="58"></div>
@@ -209,9 +277,44 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   <div id="warnBox"></div>
   <div id="resultBox"></div>
 
-  <div class="card">
-    <h2>模型说明</h2>
-    <details open>
+  <div class="card foldcard" id="recCard">
+    <details class="fold">
+      <summary>记录与导出 <span class="cnt" id="recCount">0</span></summary>
+      <div class="body">
+        <p class="hint">算完点「保存本条」；病理可事后回填；月底点「导出已完成」发回</p>
+        <p class="hint" id="siteNow">当前站点：中心 1</p>
+
+        <div class="recbtns">
+          <button id="exportDone" class="ghost">导出已完成</button>
+          <button id="exportAll" class="ghost">导出全部</button>
+        </div>
+        <div class="recbtns">
+          <button id="backupJson" class="ghost">备份数据（JSON）</button>
+          <button id="restoreJson" class="ghost">恢复数据</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+        </div>
+        <label class="mask"><input type="checkbox" id="maskName" checked> 导出时隐去姓名（只保留姓）</label>
+        <div class="patwarn" id="patWarn"></div>
+        <div class="recbtns"><button id="clearRecs" class="ghost danger">清空全部记录</button></div>
+        <div id="recBox"></div>
+        <div class="note" style="margin-top:6px">
+          <p>记录只存在于<b>本机浏览器</b>，不上传、不联网。换电脑、清缓存会丢失，请每月导出一次备份。</p>
+        </div>
+        <details id="storeDetails">
+          <summary>数据存在这台设备的哪里？（点开看路径）</summary>
+          <div class="body" id="storeInfo"></div>
+        </details>
+      </div>
+    </details>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="card foldcard">
+    <details class="fold">
+      <summary>模型说明（完整版 / 简化版 / 计算方式）</summary>
+      <div class="body">
+    <details>
       <summary>完整版（8 项）</summary>
       <div class="body">
         中心 1 队列 <b>707 例</b>（事件 345，48.8%）拟合。变量：年龄、男性、慢性萎缩性胃炎、
@@ -241,20 +344,27 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
         隐血以“阴性”为参照，连续变量按原始值线性进入模型。
       </div>
     </details>
+      </div>
+    </details>
   </div>
 
-  <div class="card">
+  <div class="card foldcard">
+    <details class="fold">
+      <summary>适用边界与隐私</summary>
+      <div class="body">
     <div class="note">
       <p><b>适用边界.</b> 开发队列为中心 1 结肠镜受检者（腺瘤率 48.8%，属高风险临床人群）。
       换到腺瘤率更低的人群，概率会被系统性高估，使用时必须本地再校准。</p>
       <p><b>尚未完成.</b> 中心 3 外部验证未做；两中心的粪便隐血检测指征不同，不可直接互换。</p>
       <p><b>隐私.</b> 页面为纯静态单文件，计算全部在本机浏览器内完成，<b>不上传、不联网、不保存</b>，关闭页面即清除。</p>
     </div>
+      </div>
+    </details>
   </div>
 
   <div class="foot">
     研究用途原型，不构成诊断或治疗建议，不用于筛查决策。<br>
-    v1.4.1 · 模型导出 2026-12-03 · 中心 1 单中心队列
+    v1.7.1 · 模型导出 2026-12-03 · 中心 1 单中心队列
   </div>
 </main>
 
@@ -287,6 +397,37 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
                fpg:"空腹血糖", ua:"尿酸", ob:"粪便隐血"};
 
   var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- 使用场景：中心（记录） / 个人（不保存） ---------- */
+  /* ?p=1 → 患者版：强制个人模式，隐藏场景选择与记录区 */
+  var FORCED_PERSONAL = (function(){
+    try { return /[?&]p=1(?:&|$)/.test(location.search); } catch(e){ return false; }
+  })();
+
+  function isPersonal(){ return FORCED_PERSONAL || $("mode").value === "个人"; }
+  function syncMode(){
+    if(FORCED_PERSONAL){ $("mode").value = "个人"; }
+    var m = $("mode").value, personal = isPersonal();
+    $("site").value = personal ? "" : m;
+    if($("modeField")) $("modeField").style.display = FORCED_PERSONAL ? "none" : "";
+    if($("nameWrap")) $("nameWrap").style.display = personal ? "none" : "";
+    if($("personalHint")){
+      $("personalHint").style.display = personal ? "" : "none";
+      $("personalHint").innerHTML = FORCED_PERSONAL
+        ? "<b>患者版</b>：本页只做估算，不收集、不保存任何信息，关闭页面即清除。"
+        : "个人模式：不记录姓名，不保存任何数据，关闭页面即清除。";
+    }
+    if($("recCard")){
+      $("recCard").style.display = personal ? "none" : "";
+      if(personal && $("recCard").querySelector){
+        var d = $("recCard").querySelector("details"); if(d) d.open = false;
+      }
+    }
+    if($("siteNow")) $("siteNow").textContent = personal
+      ? "当前站点：个人模式（不记录数据）"
+      : ("当前站点：" + m);
+    try { localStorage.setItem(LS_SITE, m); } catch(e){}
+  }
   function num(v){
     if(v===null||v===undefined||v==="") return null;
     var x = Number(String(v).trim().replace(/[^\d.\-]/g,""));
@@ -301,6 +442,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
       ob:$("ob").value
     };
     var v = {
+      name: ($("name").value||"").trim().slice(0,20),
+      mrn:  ($("mrn").value||"").trim().slice(0,24),
       age:num(raw.age), male:num(raw.male), cag:num(raw.cag),
       hgb:num(raw.hgb), fpg:num(raw.fpg), ua:num(raw.ua), ob:num(raw.ob)
     };
@@ -355,6 +498,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
       + '<br>' + missTxt + '</div></div>';
   }
 
+  var lastCalc = null;
+
   function run(){
     var v = readInputs();
     var warn = [], html = "";
@@ -363,6 +508,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
                      && v.cag!=null && v.fpg!=null && v.ua!=null && v.ob!=null);
     var resFull = predict(FULL, v);
     var resSimple = predict(SIMPLE, v);
+    lastCalc = {v:v, resFull:resFull, resSimple:resSimple, readyFull:readyFull};
 
     if(!readyFull){
       warn.push("完整版需要 8 项齐全（含萎缩性胃炎、空腹血糖、尿酸、隐血）；"
@@ -370,6 +516,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
     }
     if(v.age==null || v.male==null){
       warn.push("至少需要填写年龄和性别。");
+    }
+    if(!v.name && !isPersonal()){
+      warn.push("还没有填患者姓名：病理结果回来后，将无法在记录里找到这一条。");
     }
 
     html += '<div class="results">'
@@ -381,22 +530,387 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
          + '<p><b>怎么读这个数.</b> 完整版阈值参考：&lt;36.2% 低危、36.2–59.6% 中危、&gt;59.6% 高危'
          + '（对应开发队列实测腺瘤率 23.3% / 46.0% / 77.1%）。数值是“若现在做肠镜，'
          + '病理为腺瘤的概率”，不是“必须做肠镜”的判断。</p>'
+         + (isPersonal()
+              ? '<p style="color:#9A6516;margin:10px 0 0"><b>' + (FORCED_PERSONAL ? "患者版" : "个人模式")
+                + '</b>：本次输入不会被保存，关闭页面即清除。</p>'
+              : '<div class="recbtns"><button id="saveRec">保存本条记录</button></div>')
          + '</div></div>';
 
     $("warnBox").innerHTML = warn.length
       ? '<div class="warn">' + warn.join("<br>") + '</div>' : "";
     $("resultBox").innerHTML = html;
+    var sb = $("saveRec"); if(sb) sb.addEventListener("click", saveRecord);
     $("resultBox").scrollIntoView({behavior:"smooth", block:"start"});
   }
 
-  function reset(){
-    ["age","hgb","plt","l","fpg","ua"].forEach(function(k){ $(k).value=""; });
+  function reset(keepSite){
+    ["name","mrn","age","hgb","plt","l","fpg","ua"].forEach(function(k){ $(k).value=""; });
     ["male","cag","ob"].forEach(function(k){ $(k).value=""; });
     $("plrOut").textContent = "—";
     $("resultBox").innerHTML = "";
     $("warnBox").innerHTML = "";
-    window.scrollTo({top:0, behavior:"smooth"});
+    lastCalc = null;
+    if(keepSite !== true) window.scrollTo({top:0, behavior:"smooth"});
   }
+
+  /* ================= 记录与导出 ================= */
+  var LS_REC = "adenoma_records_v1", LS_SITE = "adenoma_site_v1";
+  var recs = loadRecs();
+  /* 病理分类：第一个空值代表"未回报" */
+  var PATH_OPTS = ["", "无息肉", "管状腺瘤", "绒毛状管状腺瘤", "绒毛状腺瘤",
+                   "腺瘤（未分型）", "其他腺瘤", "非腺瘤性息肉", "未完成肠镜"];
+  var ADENOMA = {"管状腺瘤":1, "绒毛状管状腺瘤":1, "绒毛状腺瘤":1,
+                 "腺瘤（未分型）":1, "其他腺瘤":1};
+  var NONADENOMA = {"无息肉":0, "非腺瘤性息肉":0};
+  function yOf(p){
+    if(p==null || p==="") return "";
+    if(p in ADENOMA) return 1;
+    if(p in NONADENOMA) return 0;
+    return "";
+  }
+  /* 旧版本值迁移 */
+  function migrate(r){
+    var m = {"腺瘤":"腺瘤（未分型）", "无腺瘤":"无息肉", "非腺瘤息肉":"非腺瘤性息肉"};
+    if(r.pathology && m[r.pathology]) r.pathology = m[r.pathology];
+    if(r.pathology_note === undefined) r.pathology_note = "";
+    return r;
+  }
+
+  function loadRecs(){
+    try {
+      var a = JSON.parse(localStorage.getItem(LS_REC) || "[]");
+      if(!Array.isArray(a)) return [];
+      a.forEach(migrate);
+      return a;
+    } catch(e){ return []; }
+  }
+  function persistRecs(){
+    try { localStorage.setItem(LS_REC, JSON.stringify(recs)); }
+    catch(e){ toast("浏览器存储已满或被禁用，请先导出"); }
+  }
+  function nowISO(){
+    var d = new Date(), p = function(n){ return (n<10?"0":"")+n; };
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+  }
+  function r2(x, n){ return (x===null||x===undefined||x==="") ? "" : Number(x).toFixed(n); }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"]/g, function(c){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];
+    });
+  }
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.className = "toast on";
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.className = "toast"; }, 1900);
+  }
+
+  function pathSelect(cur, note){
+    var h = '<select data-path>';
+    for(var i=0;i<PATH_OPTS.length;i++){
+      var o = PATH_OPTS[i];
+      h += '<option value="'+o+'"'+(o===cur?" selected":"")+'>'+(o||"未回报")+'</option>';
+    }
+    h += '</select>';
+    h += '<input class="other'+(cur==="其他腺瘤"||note?" on":"")+'" data-other placeholder="填写类型"'
+       + ' value="'+esc(note||"")+'">';
+    return h;
+  }
+
+  function renderRecs(){
+    $("recCount").textContent = String(recs.length);
+    updatePatWarn();
+    renderStore();
+    var done = recs.filter(function(r){ return !!r.pathology; }).length;
+    if($("exportDone")) $("exportDone").textContent = "导出已完成（"+done+"）";
+    if($("exportAll"))  $("exportAll").textContent  = "导出全部（"+recs.length+"）";
+    var box = $("recBox");
+    if(!recs.length){
+      box.innerHTML = '<div class="note"><p style="margin:0">还没有记录。填完表点「计算风险」，'
+                    + '再点「保存本条记录」。</p></div>';
+      return;
+    }
+    var h = '<div class="recwrap"><table class="rec"><thead><tr>'
+          + '<th>姓名</th><th>时间 / 站点</th><th>年龄·性别 · 化验</th>'
+          + '<th>预测</th><th>病理 / 状态</th><th></th></tr></thead><tbody>';
+    for(var i=recs.length-1;i>=0;i--){
+      var r = recs[i];
+      var lab = "HGB "+(r.hgb==null?"—":r.hgb)
+              + " · PLR "+(r.plr===""||r.plr==null?"—":r.plr)
+              + " · FPG "+(r.fpg==null?"—":r.fpg)
+              + " · UA "+(r.ua==null?"—":r.ua)
+              + (r.cag===1?" · CAG+":(r.cag===0?"":" · CAG—"))
+              + " · 隐血"+(r.ob===1?"+":(r.ob===0?"−":"—"));
+      h += '<tr data-id="'+r.id+'">'
+        + '<td><b>'+esc(r.name||"—")+'</b>'
+        +   (r.mrn?'<div class="sublab">'+esc(r.mrn)+'</div>':'')+'</td>'
+        + '<td>'+esc(String(r.saved_at||"").replace("T"," ").slice(5,16))
+        +   '<div class="sublab">'+esc(r.site)+'</div></td>'
+        + '<td><b>'+(r.age==null?"—":r.age)+'</b> '+(r.male===1?"男":r.male===0?"女":"—")
+        +   '<div class="sublab">'+esc(lab)+'</div></td>'
+        + '<td>'+r2(r.p_full*100,1)+'%</td>'
+        + '<td>'+pathSelect(r.pathology||"", r.pathology_note||"")
+        +   '<div class="sublab">'+(r.pathology
+              ? '<span class="tag ok">✓ 完成</span>'
+              : '<span class="tag wait">待回填</span>')+'</div></td>'
+        + '<td><button class="del" data-del="'+r.id+'">删</button></td>'
+        + '</tr>';
+    }
+    box.innerHTML = h+'</tbody></table></div>';
+  }
+
+  function updatePatWarn(){
+    var el = $("patWarn"); if(!el) return;
+    if(!recs.length){ el.innerHTML = ""; return; }
+    var done = recs.filter(function(r){ return !!r.pathology; }).length;
+    var wait = recs.length - done;
+    el.innerHTML = wait
+      ? "已完成 <b>"+done+"</b> 条，还有 <b>"+wait+"</b> 条待回填病理（选「无息肉」或「未完成肠镜」也算完成）"
+      : "全部 <b>"+done+"</b> 条都已填完 ✔";
+  }
+
+  function saveRecord(){
+    if(isPersonal()){ toast("个人模式不保存记录"); return; }
+    if(!lastCalc){ toast("请先点「计算风险」"); return; }
+    var site = ($("site").value||"").trim();
+    if(!site){ toast("请先填写站点码"); $("site").focus(); return; }
+    var v = lastCalc.v;
+    if(!v.name){ toast("请填写患者姓名（否则病理回来找不到人）"); $("name").focus(); return; }
+    var rec = {
+      id: "r"+Date.now()+Math.floor(Math.random()*1000),
+      site: site.slice(0,20),
+      name: v.name,
+      mrn: v.mrn,
+      saved_at: nowISO(),
+      model: "8var-v1.4",
+      age: v.age, male: v.male, cag: v.cag,
+      hgb: v.hgb, plt: v.plt, lym: v.l,
+      plr: (v.plr==null)?"":Math.round(v.plr*100)/100,
+      fpg: v.fpg, ua: v.ua, ob: v.ob,
+      p_full: Math.round(lastCalc.resFull.p*1e6)/1e6,
+      p_simple: Math.round(lastCalc.resSimple.p*1e6)/1e6,
+      band: band(FULL, lastCalc.resFull.p).text,
+      pathology: "",
+      imputed: lastCalc.resFull.missing.join("|")
+    };
+    recs.push(rec); persistRecs(); renderRecs();
+    toast("已保存，共 "+recs.length+" 条");
+    reset(true);
+  }
+
+  function csvCell(v){
+    v = (v===null||v===undefined) ? "" : String(v);
+    return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+  }
+
+  function backupJson(){
+    if(!recs.length){ toast("没有数据可备份"); return; }
+    var payload = {format:"adenoma-records", version:1, exported_at: nowISO(),
+                   count: recs.length, records: recs};
+    var blob = new Blob([JSON.stringify(payload, null, 2)],
+                        {type:"application/json;charset=utf-8"});
+    var d = new Date(), p = function(n){ return (n<10?"0":"")+n; };
+    var stamp = d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+    var site = (($("site").value||"").trim() || "records").replace(/[\\/:*?"<>|\s]/g,"_");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "adenoma_backup_"+site+"_"+stamp+".json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 1500);
+    toast("已备份 "+recs.length+" 条（含姓名，妥善保管）");
+  }
+
+  function importJson(text){
+    var obj;
+    try { obj = JSON.parse(text); } catch(e){ return {added:0, skipped:0, error:"不是有效的 JSON 文件"}; }
+    var arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.records) ? obj.records : null);
+    if(!arr) return {added:0, skipped:0, error:"文件里没有找到记录"};
+
+    var have = {}; recs.forEach(function(r){ if(r && r.id) have[r.id] = 1; });
+    var added = 0, skipped = 0;
+    arr.forEach(function(r){
+      if(!r || typeof r !== "object") return;
+      if(!r.id) r.id = "r"+Date.now()+Math.floor(Math.random()*1000)+added;
+      if(have[r.id]){ skipped++; return; }
+      migrate(r);
+      recs.push(r); have[r.id] = 1; added++;
+    });
+    if(added){ persistRecs(); renderRecs(); }
+    return {added:added, skipped:skipped};
+  }
+
+  function maskName(n){
+    n = String(n||""); if(!n) return "";
+    if(n.length <= 1) return n + "*";
+    return n[0] + new Array(n.length).join("*");
+  }
+
+  /* ---------- 数据存在哪里：按浏览器推断路径并说明 ---------- */
+  function detectBrowser(){
+    var ua = (navigator && navigator.userAgent) || "";
+    if(/MicroMessenger/i.test(ua)) return {name:"微信内置浏览器", key:"wx"};
+    if(/Edg\//.test(ua))           return {name:"Microsoft Edge", key:"edge"};
+    if(/QQBrowser/i.test(ua))      return {name:"QQ 浏览器", key:"qq"};
+    if(/360SE|360EE|QIHU/i.test(ua)) return {name:"360 浏览器", key:"360"};
+    if(/Firefox\//.test(ua))       return {name:"Firefox", key:"ff"};
+    if(/Chrome\//.test(ua))        return {name:"Google Chrome", key:"chrome"};
+    if(/Safari\//.test(ua))        return {name:"Safari", key:"safari"};
+    return {name:"未知浏览器", key:"other"};
+  }
+
+  function storePathHtml(){
+    var ua = (navigator && navigator.userAgent) || "";
+    var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    var b = detectBrowser();
+    var origin = (location && location.origin) || "https://yxiang123.github.io";
+
+    if(mobile){
+      return '<p><b>这台设备：手机 / 平板</b>。记录存在<b>浏览器 App 自己</b>的内部存储里，'
+           + '安卓和 iOS 都<b>打不开、也找不到</b>对应文件（系统不允许）。</p>'
+           + '<p>唯一可靠的取数据方式：本页的<b>「导出已完成 / 导出全部 / 备份数据」</b>。'
+           + '另外，微信里打开页面时数据属于微信浏览器，清理微信缓存会一起清掉，'
+           + '建议用手机浏览器（Chrome / Safari / Edge）打开再记录。</p>';
+    }
+
+    var paths = {
+      edge:  "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\Default\\Local Storage\\leveldb",
+      chrome:"%LOCALAPPDATA%\\Google\\Chrome\\User Data\\Default\\Local Storage\\leveldb",
+      qq:    "%APPDATA%\\Tencent\\QQBrowser\\User Data\\Default\\Local Storage\\leveldb",
+      "360": "%APPDATA%\\360se6\\User Data\\Default\\Local Storage\\leveldb",
+      ff:    "%APPDATA%\\Mozilla\\Firefox\\Profiles\\<随机字符>.default\\storage\\default",
+      safari:"~/Library/Safari/Databases",
+      other: "（浏览器各自不同，见下方通用方法）"
+    };
+    var p = paths[b.key] || paths.other;
+    var size = 0;
+    try { size = JSON.stringify(recs).length; } catch(e) { size = 0; }
+
+    return '<p><b>这台设备：' + b.name + '</b>。记录不是普通文件，是浏览器内部的 '
+         + '<code>localStorage</code> 数据库（LevelDB），典型路径：</p>'
+         + '<p><code>' + p + '</code></p>'
+         + '<p>⚠️ 这个目录里是 <code>.ldb</code> 二进制文件，<b>双击打开是乱码</b>，'
+         + '也不能直接编辑；而且<b>网页本身无权读取这个路径</b>，上面只是按浏览器惯例给出的标准位置，'
+         + '用于你自己核对或整目录备份。</p>'
+         + '<p><b>最快看到内容的方法</b>：按 <code>F12</code> → 顶部 <b>Application</b>（应用程序）'
+         + ' → 左侧 <b>Local Storage</b> → 选 <code>' + origin + '</code>，'
+         + '右边就能看到 <code>adenoma_records_v1</code> 这一项，值是 JSON。</p>'
+         + '<p>当前 <b>' + recs.length + '</b> 条，约 <b>' + (size/1024).toFixed(1) + ' KB</b>。'
+         + '清缓存、换浏览器、无痕模式都会丢；换电脑只能靠「备份数据」搬走。</p>';
+  }
+
+  function renderStore(){
+    var el = $("storeInfo"); if(!el) return;
+    try { el.innerHTML = storePathHtml(); } catch(e){ el.innerHTML = ""; }
+  }
+
+  function exportCsv(mode){
+    mode = (mode === "done") ? "done" : "all";
+    var list = (mode === "done") ? recs.filter(function(r){ return !!r.pathology; }) : recs;
+    if(!list.length){
+      toast(mode === "done" ? "还没有已完成的记录" : "没有记录可导出");
+      return;
+    }
+    var mask = $("maskName") ? !!$("maskName").checked : true;
+    var head = ["site","record_id","name","mrn","saved_at","model","age","male","cag",
+                "hgb","plt","lym","plr","fpg","ua","ob","p_full","p_simple","band",
+                "pathology","pathology_note","y_adenoma","imputed"];
+    var lines = [head.join(",")];
+    list.forEach(function(r){
+      var row = {};
+      head.forEach(function(k){ row[k] = r[k]; });
+      row.record_id = r.id;
+      row.name = mask ? maskName(r.name) : r.name;
+      row.y_adenoma = yOf(r.pathology);
+      lines.push(head.map(function(k){ return csvCell(row[k]); }).join(","));
+    });
+    var blob = new Blob(["\ufeff"+lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var d = new Date(), p = function(n){ return (n<10?"0":"")+n; };
+    var stamp = d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+    var site = (($("site").value||"").trim() || "records").replace(/[\\/:*?"<>|\s]/g,"_");
+    var tag = (mode === "done") ? "_done" : "_all";
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "adenoma_records_"+site+tag+"_"+stamp+".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 1500);
+
+    if(mode === "done"){
+      if(confirm("已导出 "+list.length+" 条「已完成」记录。\n\n要从列表里移除这些记录吗？\n（选“取消”则保留，下个月可能会重复导出）")){
+        var ids = {}; list.forEach(function(r){ ids[r.id] = 1; });
+        recs = recs.filter(function(r){ return !ids[r.id]; });
+        persistRecs(); renderRecs();
+        toast("已导出 "+list.length+" 条，并已从列表移除");
+        return;
+      }
+    }
+    toast("已导出 "+list.length+" 条");
+  }
+
+  $("recBox").addEventListener("change", function(e){
+    var t = e.target;
+    if(!t || !t.hasAttribute || !t.hasAttribute("data-path")) return;
+    var tr = t.closest ? t.closest("tr") : null;
+    var id = tr && tr.getAttribute("data-id");
+    var rec = null; recs.forEach(function(r){ if(r.id===id) rec = r; });
+    if(!rec) return;
+    rec.pathology = t.value;
+    var o = tr.querySelector("input[data-other]");
+    if(o){
+      if(t.value === "其他腺瘤"){ o.className = "other on"; o.focus(); }
+      else { o.className = "other"; o.value = ""; rec.pathology_note = ""; }
+    }
+    persistRecs(); updatePatWarn();
+  });
+  $("recBox").addEventListener("input", function(e){
+    var t = e.target;
+    if(!t || !t.hasAttribute || !t.hasAttribute("data-other")) return;
+    var tr = t.closest ? t.closest("tr") : null;
+    var id = tr && tr.getAttribute("data-id");
+    var v = String(t.value||"").slice(0,40);
+    recs.forEach(function(r){ if(r.id===id) r.pathology_note = v; });
+    persistRecs();
+  });
+  $("recBox").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button[data-del]") : null;
+    if(!b) return;
+    var id = b.getAttribute("data-del");
+    if(!confirm("删除这一条记录？")) return;
+    recs = recs.filter(function(r){ return r.id!==id; });
+    persistRecs(); renderRecs();
+  });
+
+  (function initMode(){
+    var m = "中心1";
+    try { m = localStorage.getItem(LS_SITE) || "中心1"; } catch(e){}
+    if(["中心1","中心2","中心3","个人"].indexOf(m) < 0) m = "中心1";
+    $("mode").value = m;
+    syncMode();
+  })();
+  $("mode").addEventListener("change", syncMode);
+  $("exportDone").addEventListener("click", function(){ exportCsv("done"); });
+  $("exportAll").addEventListener("click", function(){ exportCsv("all"); });
+  $("backupJson").addEventListener("click", backupJson);
+  $("restoreJson").addEventListener("click", function(){
+    if(!recs.length || confirm("当前有 "+recs.length+" 条记录。\n恢复会把文件里的记录合并进来（同编号自动跳过），不会覆盖现有数据。继续？")){
+      $("importFile").click();
+    }
+  });
+  $("importFile").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if(!f) return;
+    if(typeof FileReader === "undefined"){ toast("此浏览器不支持导入"); return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      var r = importJson(String(rd.result || ""));
+      toast(r.error ? r.error : ("导入 "+r.added+" 条，跳过 "+r.skipped+" 条重复"));
+      $("importFile").value = "";
+    };
+    rd.readAsText(f, "utf-8");
+  });
+  $("clearRecs").addEventListener("click", function(){
+    if(!recs.length){ toast("没有记录"); return; }
+    if(!confirm("确定清空全部 "+recs.length+" 条记录？已导出的请确认文件还在。")) return;
+    recs = []; persistRecs(); renderRecs(); toast("已清空");
+  });
+  renderRecs();
 
   ["plt","l"].forEach(function(k){
     $(k).addEventListener("input", updatePlr);
@@ -406,7 +920,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
   updatePlr();
 
   /* 供自动化测试调用 */
-  window.__model = {FULL:FULL, SIMPLE:SIMPLE, predict:predict, readInputs:readInputs};
+  window.__model = {FULL:FULL, SIMPLE:SIMPLE, predict:predict, readInputs:readInputs,
+    run:function(){ return run(); }, saveRecord:function(){ return saveRecord(); },
+    exportCsv:function(m){ return exportCsv(m); }, getRecs:function(){ return recs; },
+    importJson:function(t){ return importJson(t); }, storePath:function(){ return storePathHtml(); }};
 })();
 </script>
 </body>
