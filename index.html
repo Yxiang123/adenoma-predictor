@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08693C">
-<title>结直肠腺瘤风险预测（研究版 v1.8）</title>
+<title>结直肠腺瘤风险预测（研究版 v1.8.1）</title>
 <style>
 :root{
   --green:#08693C; --ink:#1F2321; --muted:#5E6A63;
@@ -144,7 +144,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   <div class="kicker">COLORECTAL ADENOMA · RISK CALCULATOR</div>
   <h1>结肠镜前结直肠腺瘤风险预测</h1>
   <div class="sub">基于中心 1 单中心队列开发 · 输入常规临床与实验室资料即时估算</div>
-  <span class="ver">研究版 v1.8.0</span>
+  <span class="ver">研究版 v1.8.1</span>
 </header>
 
 <main>
@@ -165,7 +165,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="card" id="form">
     <h2>基本信息</h2>
-    <p class="hint">留空的项按开发队列中位数补齐，并会在结果中标注</p>
+    <p class="hint">缺项不补齐：完整版需 8 项齐全，简化版需 4 项齐全；缺项时该模型不出数</p>
 
     <div class="field" id="modeField">
       <label>使用场景</label>
@@ -243,7 +243,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="card">
     <h2>生化</h2>
-    <p class="hint">缺失时按开发队列中位数补齐</p>
+    <p class="hint">缺失时该模型不出数（不按中位数补齐）</p>
     <div class="field">
       <label>空腹血糖<small>mmol/L</small></label>
       <div class="ctl"><input id="fpg" type="number" inputmode="decimal" min="2" max="30" step="0.01" placeholder="5.50"><span class="unit">mmol/L</span></div>
@@ -293,7 +293,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
           <button id="restoreJson" class="ghost">恢复数据</button>
           <input type="file" id="importFile" accept=".json,application/json" style="display:none">
         </div>
-        <label class="mask"><input type="checkbox" id="maskName" checked> 导出时隐去姓名（只保留姓）</label>
+        <label class="mask"><input type="checkbox" id="maskName" checked> 导出时去除姓名与检查号（推荐）</label>
         <div class="patwarn" id="patWarn"></div>
         <div class="recbtns"><button id="clearRecs" class="ghost danger">清空全部记录</button></div>
         <div id="recBox"></div>
@@ -321,7 +321,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
         血红蛋白、PLR、空腹血糖、尿酸、粪便隐血阳性。<br>
         表观 AUC <b>0.755</b>；5 折 × 10 次重复交叉验证 <b>0.742</b>；Bootstrap 乐观度校正 0.744；
         校准 Emax 0.042、Brier 0.202，Hosmer-Lemeshow P=0.068。<br>
-        风险三分位：低危 &lt;36.2%、中危 36.2–59.6%、高危 &gt;59.6%（对应实测腺瘤率 23.3% / 46.0% / 77.1%）。<br>
+        风险三分位：低危 &lt;36.2%、中危 36.2–59.6%、高危 ≥59.6%（对应实测腺瘤率 23.3% / 46.0% / 77.1%）。<br>
         肺结节曾作为候选变量评估（≥5 mm 校正年龄性别等后 OR 1.42，P=0.054），因缺乏共通的生物学通路与
         文献支持、且胸部 CT 非结肠镜前常规检查，最终未纳入。<br>
         <b>v1.4 变化</b>：去掉肺结节（10 项 → 8 项），因不再要求胸部 CT，队列由 518 例增至 707 例。<br>
@@ -333,20 +333,19 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       <div class="body">
         中心 1 全样本 <b>807 例</b>（事件 419）拟合，只用各中心都能拿到的四项：年龄、性别、血红蛋白、PLR。<br>
         表观 AUC 0.711；5×5 重复交叉验证 <b>0.704</b>。<br>
-        外部验证：中心 2（348 例）<b>0.682</b>（95%CI 0.623–0.740）；中心 3（1828 例）<b>0.688</b>（95%CI 0.662–0.714）。<br>
+        外部验证：中心 2（348 例）<b>0.682</b>（95%CI 0.623–0.740）。<br>
+        中心 3 外部验证正在复核中，复核完成前暂不展示。<br>
         适用：拿不到隐血或生化结果时使用；判别力低于完整版。
       </div>
     </details>
     <details>
       <summary>外部验证详情（中心 2 / 中心 3）</summary>
       <div class="body">
-        简化版（4 项）在两个独立中心完成外部验证（系数冻结，不重新拟合）：<br>
-        · 中心 2 诊断人群 348 例：AUC <b>0.682</b>（95%CI 0.623–0.740）；<br>
-        · 中心 3（南溪山）首次肠镜 1828 例（腺瘤 1193，65.3%）：AUC <b>0.688</b>（95%CI 0.662–0.714），
-        校准斜率 0.855，O:E 1.25（低估风险，需本地再校准）。<br>
-        中心 3 的终点为「腺瘤 vs 无息肉」（与开发队列一致）；若把非腺瘤性息肉也当阴性，AUC 0.611；
-        再并入肠镜阴性者 0.636。<br>
-        完整版（8 项）未做外部验证：中心 2、中心 3 缺 CAG、空腹血糖、尿酸等字段。
+        简化版（4 项）已完成中心 2 的外部验证（系数冻结，不重新拟合）：<br>
+        · 中心 2 诊断人群 348 例：AUC <b>0.682</b>（95%CI 0.623–0.740）。<br>
+        <b>中心 3：外部验证正在复核中。</b>该中心的入组标准（含肠道准备评分）与病理结局归类规则尚未最终确认，
+        复核完成前暂不展示其验证数字，也不作为临床依据。<br>
+        完整版（8 项）尚未做独立外部验证：中心 2、中心 3 缺 CAG、空腹血糖、尿酸等字段。
       </div>
     </details>
     <details>
@@ -367,10 +366,12 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       <div class="body">
     <div class="note">
       <p><b>适用边界.</b> 开发队列为中心 1 结肠镜受检者（腺瘤率 48.8%，属高风险临床人群）。
-      换到腺瘤率更低的人群，概率会被系统性高估，使用时必须本地再校准。
-      中心 3 验证人群腺瘤率 65.3%（住院患者），表现为低估（O:E 1.25），同样需要本地再校准。</p>
-      <p><b>外部验证.</b> 简化版已在中心 2（0.682）与中心 3（0.688）完成外部验证；完整版尚无独立外部验证。
-      两中心的粪便隐血检测指征不同，不可直接互换。</p>
+      换到腺瘤率更低的人群，概率会被系统性高估，使用时必须本地再校准。</p>
+      <p><b>外部验证.</b> 简化版已在中心 2（AUC 0.682）完成外部验证；中心 3 的结果正在复核中，
+      复核完成前暂不展示，也不作为临床依据。完整版尚无独立外部验证。
+      各中心的粪便隐血检测指征不同，不可直接互换。</p>
+      <p><b>v1.8.1 变化.</b> 撤回中心 3 的外部验证数字（复核中）；缺少变量时不再按中位数补齐出数；
+      导出增加两套模型各自的分层与结局分类，默认去除姓名与检查号。</p>
       <p><b>隐私.</b> 页面为纯静态单文件，计算全部在本机浏览器内完成，<b>不上传、不联网、不保存</b>，关闭页面即清除。</p>
     </div>
       </div>
@@ -379,7 +380,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="foot">
     研究用途原型，不构成诊断或治疗建议，不用于筛查决策。<br>
-    v1.8.0 · 模型导出 2026-12-19 · 中心 1 单中心队列
+    v1.8.1 · 模型导出 2026-12-20 · 中心 1 单中心队列
   </div>
 </main>
 
@@ -481,14 +482,14 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   }
 
   function predict(model, v){
-    var lp = model.intercept, used = [], missing = [];
+    var lp = model.intercept, missing = [];
     for(var i=0;i<model.vars.length;i++){
       var k = model.vars[i], x = v[k];
-      if(x===null || x===undefined){ x = model.median[k]; missing.push(k); }
+      if(x===null || x===undefined || !isFinite(x)){ missing.push(k); continue; }
       lp += model.coef[k]*x;
-      used.push(k);
     }
-    return { p: 1/(1+Math.exp(-lp)), lp: lp, missing: missing };
+    if(missing.length) return { p:null, lp:null, missing:missing, ok:false };
+    return { p: 1/(1+Math.exp(-lp)), lp: lp, missing: [], ok:true };
   }
 
   function band(model, p){
@@ -498,11 +499,20 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   }
 
   function card(model, res, primary){
+    if(!res.ok){
+      var miss = res.missing.length
+        ? res.missing.map(function(k){ return LABEL[k]||k; }).join("、")
+        : "";
+      return '<div class="r"><div class="t">'+model.name+'</div>'
+        + '<div class="big" style="font-size:26px">—</div>'
+        + '<div class="meta">'
+        + (miss ? "缺少："+miss+"<br>缺项不补齐，请补全后重新计算。"
+                : "输入无效，未计算。")
+        + '</div></div>';
+    }
     var pct = (res.p*100);
     var b = band(model, res.p);
-    var missTxt = res.missing.length
-      ? "已按中位数补齐：" + res.missing.map(function(k){ return LABEL[k]||k; }).join("、")
-      : "所有变量均已填写";
+    var missTxt = "所有变量均已填写";
     return '<div class="r'+(primary?' primary':'')+'">'
       + '<div class="t">'+model.name+'</div>'
       + '<div class="big">'+pct.toFixed(1)+'<span>%</span></div>'
@@ -519,31 +529,44 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     var v = readInputs();
     var warn = [], html = "";
 
-    var readyFull = (v.age!=null && v.male!=null && v.hgb!=null && v.plr!=null
-                     && v.cag!=null && v.fpg!=null && v.ua!=null && v.ob!=null);
-    var resFull = predict(FULL, v);
-    var resSimple = predict(SIMPLE, v);
-    lastCalc = {v:v, resFull:resFull, resSimple:resSimple, readyFull:readyFull};
+    var bad = [];
+    if(v.age!=null && (v.age<18 || v.age>100)) bad.push("年龄需在 18–100 岁之间（开发队列为成人）。");
+    if(v.hgb!=null && v.hgb<=0) bad.push("血红蛋白必须大于 0。");
+    if(v.plt!=null && v.plt<=0) bad.push("血小板计数必须大于 0。");
+    if(v.l!=null && v.l<=0) bad.push("淋巴细胞计数必须大于 0（否则 PLR 无定义）。");
+    if(v.fpg!=null && v.fpg<=0) bad.push("空腹血糖必须大于 0。");
+    if(v.ua!=null && v.ua<=0) bad.push("尿酸必须大于 0。");
 
-    if(!readyFull){
-      warn.push("完整版需要 8 项齐全（含萎缩性胃炎、空腹血糖、尿酸、隐血）；"
-              + "当前缺失项已按开发队列中位数补齐，结果仅供演示，不建议据此解读。");
+    var resFull, resSimple;
+    if(bad.length){
+      resFull = { p:null, lp:null, missing:[], ok:false };
+      resSimple = { p:null, lp:null, missing:[], ok:false };
+      warn.push("输入无效，未计算：" + bad.join(" "));
+    } else {
+      resFull = predict(FULL, v);
+      resSimple = predict(SIMPLE, v);
+      if(!resFull.ok)
+        warn.push("完整版需要 8 项齐全；当前缺少：" + resFull.missing.map(function(k){ return LABEL[k]||k; }).join("、")
+                + "。缺项不补齐，该模型不出数（可先用简化版）。");
+      if(!resSimple.ok)
+        warn.push("简化版需要年龄、性别、血红蛋白、PLR（血小板与淋巴细胞）；当前缺少："
+                + resSimple.missing.map(function(k){ return LABEL[k]||k; }).join("、") + "。缺项不补齐。");
     }
-    if(v.age==null || v.male==null){
-      warn.push("至少需要填写年龄和性别。");
-    }
+    lastCalc = {v:v, resFull:resFull, resSimple:resSimple};
+
     if(!v.name && !isPersonal()){
       warn.push("还没有填患者姓名：病理结果回来后，将无法在记录里找到这一条。");
     }
 
     html += '<div class="results">'
-         + card(FULL, resFull, readyFull)
-         + card(SIMPLE, resSimple, false)
+         + card(FULL, resFull, resFull.ok)
+         + card(SIMPLE, resSimple, resSimple.ok)
          + '</div>';
 
     html += '<div class="card"><div class="note">'
-         + '<p><b>怎么读这个数.</b> 完整版阈值参考：&lt;36.2% 低危、36.2–59.6% 中危、&gt;59.6% 高危'
-         + '（对应开发队列实测腺瘤率 23.3% / 46.0% / 77.1%）。数值是“若现在做肠镜，'
+         + '<p><b>怎么读这个数.</b> 完整版阈值参考：&lt;36.2% 低危、36.2–59.6% 中危、≥59.6% 高危'
+         + '（对应开发队列实测腺瘤率 23.3% / 46.0% / 77.1%）。简化版阈值参考：&lt;40% 低危、40–60% 中危、≥60% 高危。'
+         + '数值是“若现在做肠镜，'
          + '病理为腺瘤的概率”，不是“必须做肠镜”的判断。</p>'
          + (isPersonal()
               ? '<p style="color:#9A6516;margin:10px 0 0"><b>' + (FORCED_PERSONAL ? "患者版" : "个人模式")
@@ -582,6 +605,14 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     if(p in ADENOMA) return 1;
     if(p in NONADENOMA) return 0;
     return "";
+  }
+  function outcomeType(p){
+    if(p==null || p==="") return "";
+    if(p==="无息肉") return "no_polyp";
+    if(p==="非腺瘤性息肉") return "non_adenomatous_polyp";
+    if(p==="未完成肠镜") return "incomplete_colonoscopy";
+    if(p in ADENOMA) return "adenoma";
+    return "other";
   }
   /* 旧版本值迁移 */
   function migrate(r){
@@ -661,7 +692,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
         +   '<div class="sublab">'+esc(r.site)+'</div></td>'
         + '<td><b>'+(r.age==null?"—":r.age)+'</b> '+(r.male===1?"男":r.male===0?"女":"—")
         +   '<div class="sublab">'+esc(lab)+'</div></td>'
-        + '<td>'+r2(r.p_full*100,1)+'%</td>'
+        + '<td>'+(r.p_full==null || r.p_full==="" ? "—" : r2(r.p_full*100,1)+"%")+'</td>'
         + '<td>'+pathSelect(r.pathology||"", r.pathology_note||"")
         +   '<div class="sublab">'+(r.pathology
               ? '<span class="tag ok">✓ 完成</span>'
@@ -685,6 +716,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   function saveRecord(){
     if(isPersonal()){ toast("个人模式不保存记录"); return; }
     if(!lastCalc){ toast("请先点「计算风险」"); return; }
+    if(!lastCalc.resFull.ok && !lastCalc.resSimple.ok){ toast("没有可保存的预测结果，请先补全信息并重新计算"); return; }
     var site = ($("site").value||"").trim();
     if(!site){ toast("请先填写站点码"); $("site").focus(); return; }
     var v = lastCalc.v;
@@ -700,9 +732,12 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       hgb: v.hgb, plt: v.plt, lym: v.l,
       plr: (v.plr==null)?"":Math.round(v.plr*100)/100,
       fpg: v.fpg, ua: v.ua, ob: v.ob,
-      p_full: Math.round(lastCalc.resFull.p*1e6)/1e6,
-      p_simple: Math.round(lastCalc.resSimple.p*1e6)/1e6,
-      band: band(FULL, lastCalc.resFull.p).text,
+      p_full: lastCalc.resFull.ok ? Math.round(lastCalc.resFull.p*1e6)/1e6 : "",
+      p_simple: lastCalc.resSimple.ok ? Math.round(lastCalc.resSimple.p*1e6)/1e6 : "",
+      band: lastCalc.resFull.ok ? band(FULL, lastCalc.resFull.p).text : "",
+      band_full: lastCalc.resFull.ok ? band(FULL, lastCalc.resFull.p).text : "",
+      band_simple: lastCalc.resSimple.ok ? band(SIMPLE, lastCalc.resSimple.p).text : "",
+      calculator_version: "v1.8.1",
       pathology: "",
       imputed: lastCalc.resFull.missing.join("|")
     };
@@ -826,14 +861,22 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     var mask = $("maskName") ? !!$("maskName").checked : true;
     var head = ["site","record_id","name","mrn","saved_at","model","age","male","cag",
                 "hgb","plt","lym","plr","fpg","ua","ob","p_full","p_simple","band",
-                "pathology","pathology_note","y_adenoma","imputed"];
+                "pathology","pathology_note","y_adenoma","imputed",
+                "band_full","band_simple","calculator_version","outcome_type"];
     var lines = [head.join(",")];
     list.forEach(function(r){
       var row = {};
       head.forEach(function(k){ row[k] = r[k]; });
       row.record_id = r.id;
-      row.name = mask ? maskName(r.name) : r.name;
+      row.name = mask ? "" : r.name;
+      row.mrn  = mask ? "" : r.mrn;
       row.y_adenoma = yOf(r.pathology);
+      row.band_full = (r.band_full!==undefined && r.band_full!=="") ? r.band_full
+                    : (r.p_full!=null && r.p_full!=="" ? band(FULL, Number(r.p_full)).text : "");
+      row.band_simple = (r.band_simple!==undefined && r.band_simple!=="") ? r.band_simple
+                    : (r.p_simple!=null && r.p_simple!=="" ? band(SIMPLE, Number(r.p_simple)).text : "");
+      row.calculator_version = r.calculator_version || "v1.8.1";
+      row.outcome_type = outcomeType(r.pathology);
       lines.push(head.map(function(k){ return csvCell(row[k]); }).join(","));
     });
     var blob = new Blob(["\ufeff"+lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
