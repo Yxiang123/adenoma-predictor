@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08693C">
-<title>结直肠腺瘤风险预测（研究版 v1.7.1）</title>
+<title>结直肠腺瘤风险预测（研究版 v1.8）</title>
 <style>
 :root{
   --green:#08693C; --ink:#1F2321; --muted:#5E6A63;
@@ -144,7 +144,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   <div class="kicker">COLORECTAL ADENOMA · RISK CALCULATOR</div>
   <h1>结肠镜前结直肠腺瘤风险预测</h1>
   <div class="sub">基于中心 1 单中心队列开发 · 输入常规临床与实验室资料即时估算</div>
-  <span class="ver">研究版 v1.7.1</span>
+  <span class="ver">研究版 v1.8.0</span>
 </header>
 
 <main>
@@ -324,7 +324,8 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
         风险三分位：低危 &lt;36.2%、中危 36.2–59.6%、高危 &gt;59.6%（对应实测腺瘤率 23.3% / 46.0% / 77.1%）。<br>
         肺结节曾作为候选变量评估（≥5 mm 校正年龄性别等后 OR 1.42，P=0.054），因缺乏共通的生物学通路与
         文献支持、且胸部 CT 非结肠镜前常规检查，最终未纳入。<br>
-        <b>v1.4 变化</b>：去掉肺结节（10 项 → 8 项），因不再要求胸部 CT，队列由 518 例增至 707 例。
+        <b>v1.4 变化</b>：去掉肺结节（10 项 → 8 项），因不再要求胸部 CT，队列由 518 例增至 707 例。<br>
+        <b>外部验证</b>：中心 2、中心 3 缺少 CAG、空腹血糖、尿酸等字段，完整版尚无独立外部验证（中心 3 的空腹血糖只有约 7%，8 变量齐全者仅 81 例）。
       </div>
     </details>
     <details>
@@ -332,8 +333,20 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       <div class="body">
         中心 1 全样本 <b>807 例</b>（事件 419）拟合，只用各中心都能拿到的四项：年龄、性别、血红蛋白、PLR。<br>
         表观 AUC 0.711；5×5 重复交叉验证 <b>0.704</b>。<br>
-        在中心 2 诊断人群（348 例）上外部验证 AUC <b>0.682</b>（95%CI 0.623–0.740）。<br>
+        外部验证：中心 2（348 例）<b>0.682</b>（95%CI 0.623–0.740）；中心 3（1828 例）<b>0.688</b>（95%CI 0.662–0.714）。<br>
         适用：拿不到隐血或生化结果时使用；判别力低于完整版。
+      </div>
+    </details>
+    <details>
+      <summary>外部验证详情（中心 2 / 中心 3）</summary>
+      <div class="body">
+        简化版（4 项）在两个独立中心完成外部验证（系数冻结，不重新拟合）：<br>
+        · 中心 2 诊断人群 348 例：AUC <b>0.682</b>（95%CI 0.623–0.740）；<br>
+        · 中心 3（南溪山）首次肠镜 1828 例（腺瘤 1193，65.3%）：AUC <b>0.688</b>（95%CI 0.662–0.714），
+        校准斜率 0.855，O:E 1.25（低估风险，需本地再校准）。<br>
+        中心 3 的终点为「腺瘤 vs 无息肉」（与开发队列一致）；若把非腺瘤性息肉也当阴性，AUC 0.611；
+        再并入肠镜阴性者 0.636。<br>
+        完整版（8 项）未做外部验证：中心 2、中心 3 缺 CAG、空腹血糖、尿酸等字段。
       </div>
     </details>
     <details>
@@ -354,8 +367,10 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       <div class="body">
     <div class="note">
       <p><b>适用边界.</b> 开发队列为中心 1 结肠镜受检者（腺瘤率 48.8%，属高风险临床人群）。
-      换到腺瘤率更低的人群，概率会被系统性高估，使用时必须本地再校准。</p>
-      <p><b>尚未完成.</b> 中心 3 外部验证未做；两中心的粪便隐血检测指征不同，不可直接互换。</p>
+      换到腺瘤率更低的人群，概率会被系统性高估，使用时必须本地再校准。
+      中心 3 验证人群腺瘤率 65.3%（住院患者），表现为低估（O:E 1.25），同样需要本地再校准。</p>
+      <p><b>外部验证.</b> 简化版已在中心 2（0.682）与中心 3（0.688）完成外部验证；完整版尚无独立外部验证。
+      两中心的粪便隐血检测指征不同，不可直接互换。</p>
       <p><b>隐私.</b> 页面为纯静态单文件，计算全部在本机浏览器内完成，<b>不上传、不联网、不保存</b>，关闭页面即清除。</p>
     </div>
       </div>
@@ -364,7 +379,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="foot">
     研究用途原型，不构成诊断或治疗建议，不用于筛查决策。<br>
-    v1.7.1 · 模型导出 2026-12-03 · 中心 1 单中心队列
+    v1.8.0 · 模型导出 2026-12-19 · 中心 1 单中心队列
   </div>
 </main>
 
