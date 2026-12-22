@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08693C">
-<title>结直肠腺瘤风险预测（研究版 v1.8.2）</title>
+<title>结直肠腺瘤风险预测（研究版 v1.8.3）</title>
 <style>
 :root{
   --green:#08693C; --ink:#1F2321; --muted:#5E6A63;
@@ -144,7 +144,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   <div class="kicker">COLORECTAL ADENOMA · RISK CALCULATOR</div>
   <h1>结肠镜前结直肠腺瘤风险预测</h1>
   <div class="sub">研究用途原型 · 主模型 4 项 / 扩展模型 8 项 · 不构成诊断、治疗或筛查建议</div>
-  <span class="ver">研究版 v1.8.2</span>
+  <span class="ver">研究版 v1.8.3</span>
 </header>
 
 <main>
@@ -182,8 +182,16 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
     <div id="nameWrap">
       <div class="field">
-        <label>研究编号<small>必填，仅存本机；建议使用去标识编号</small></label>
-        <div class="ctl"><input id="studyCode" type="text" placeholder="例如 C1-001" autocomplete="off"></div>
+        <label>患者姓名<small>必填，仅存本机；用于回填病理</small></label>
+        <div class="ctl"><input id="name" type="text" placeholder="用于核对与回填病理" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label>住院号 / 检查号<small>可选，仅存本机；用于回查病理</small></label>
+        <div class="ctl"><input id="mrn" type="text" placeholder="用于区分同名记录" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label>研究编号<small>选填，仅存本机；留空自动生成去标识编号</small></label>
+        <div class="ctl"><input id="studyCode" type="text" placeholder="可空；自动生成" autocomplete="off"></div>
       </div>
       <div class="field">
         <label>核对备注<small>可选；不要填姓名、住院号或身份证号</small></label>
@@ -293,7 +301,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
           <button id="restoreJson" class="ghost">恢复数据</button>
           <input type="file" id="importFile" accept=".json,application/json" style="display:none">
         </div>
-        <p class="hint">v1.8.2 起不再采集姓名或住院号；导出只含研究编号与核对备注。</p>
+        <p class="hint">姓名、住院号/检查号只存本机用于回填病理；导出只含研究编号与核对备注，不含姓名、住院号。</p>
         <div class="patwarn" id="patWarn"></div>
         <div class="recbtns"><button id="clearRecs" class="ghost danger">清空全部记录</button></div>
         <div id="recBox"></div>
@@ -361,8 +369,8 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       中心 2、3 经人工复核后的事件率分别约 82.9% 和 55.7%，绝对概率校准不稳定，换到其他中心或人群必须重新验证和本地再校准。</p>
       <p><b>外部验证.</b> 主模型已完成中心 2、3 回顾性人工复核后的外部验证；但不是前瞻性验证，且主结局排除了良性息肉。
       具体判别、校准和适用限制以论文为准，本页不展示单项数字。扩展模型八项没有同口径外部验证。</p>
-      <p><b>v1.8.2 变化.</b> 四变量改为主模型，八变量标为仅内部扩展；撤下旧外验数字；只有“无息肉”记 0，其他良性或未定结局留空并记录不纳入原因；
-      不再采集姓名和住院号，改用研究编号与核对备注。</p>
+      <p><b>v1.8.3 变化.</b> 为便于回填病理，恢复在本机保存患者姓名与住院号/检查号；两者只在当前浏览器保存，CSV 与 JSON 导出不含。
+      四变量主模型、八变量仅内部扩展、结局编码、风险分层等与 v1.8.2 相同。</p>
       <p><b>隐私。</b> 页面计算全部在本机浏览器内完成，<b>不上传、不联网</b>；中心版记录只存本机浏览器，个人模式不保存任何信息。</p>
     </div>
       </div>
@@ -371,7 +379,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="foot">
     研究用途原型，不构成诊断、治疗或筛查建议。<br>
-    v1.8.2 · 更新 2026-12-22 · 主模型四变量；外部验证为回顾性研究，具体以论文为准
+    v1.8.3 · 更新 2026-12-22 · 主模型四变量；姓名与住院号仅存本机用于回填病理
   </div>
 </main>
 
@@ -447,6 +455,8 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       ob:$("ob").value
     };
     var v = {
+      name: ($("name").value||"").trim().slice(0,20),
+      mrn: ($("mrn").value||"").trim().slice(0,24),
       study_code: ($("studyCode").value||"").trim().slice(0,24),
       note: ($("note").value||"").trim().slice(0,60),
       age:num(raw.age), male:num(raw.male), cag:num(raw.cag),
@@ -543,10 +553,9 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     }
     lastCalc = {v:v, resFull:resFull, resSimple:resSimple};
 
-    if(!v.study_code && !isPersonal()){
-      warn.push("还没有填研究编号：病理结果回来后，将无法在记录里找到这一条。");
+    if(!v.name && !isPersonal()){
+      warn.push("还没有填患者姓名：病理回报后将无法按姓名核对这一条。");
     }
-
     html += '<div class="results">'
          + card(SIMPLE, resSimple, resSimple.ok)
          + card(FULL, resFull, false)
@@ -572,7 +581,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   }
 
   function reset(keepSite){
-    ["studyCode","note","age","hgb","plt","l","fpg","ua"].forEach(function(k){ $(k).value=""; });
+    ["name","mrn","studyCode","note","age","hgb","plt","l","fpg","ua"].forEach(function(k){ $(k).value=""; });
     ["male","cag","ob"].forEach(function(k){ $(k).value=""; });
     $("plrOut").textContent = "—";
     $("resultBox").innerHTML = "";
@@ -626,12 +635,10 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
              "非腺瘤性息肉":"其他良性非腺瘤性病变", "其他腺瘤":"其他传统腺瘤"};
     if(r.pathology && m[r.pathology]) r.pathology = m[r.pathology];
     if(r.pathology_note === undefined) r.pathology_note = "";
-    /* 旧版记录的姓名/住院号转成匿名旧记录编号并删除，避免继续留在本机记录中。 */
+    /* 旧版记录若没有研究编号，自动补一个匿名旧记录编号；姓名、住院号继续仅留本机用于回填病理。 */
     if(r.study_code === undefined){
       r.study_code = r.name ? "旧记录-" + String(r.id||"").slice(-6) : "";
     }
-    if(r.name !== undefined) delete r.name;
-    if(r.mrn !== undefined) delete r.mrn;
     return r;
   }
 
@@ -689,7 +696,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       return;
     }
     var h = '<div class="recwrap"><table class="rec"><thead><tr>'
-          + '<th>研究编号</th><th>时间 / 站点</th><th>年龄·性别 · 化验</th>'
+          + '<th>患者 / 研究编号</th><th>时间 / 站点</th><th>年龄·性别 · 化验</th>'
           + '<th>预测</th><th>病理 / 状态</th><th></th></tr></thead><tbody>';
     for(var i=recs.length-1;i>=0;i--){
       var r = recs[i];
@@ -702,8 +709,9 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       var pmain = (r.p_main!=null && r.p_main!=="") ? r.p_main : r.p_simple;
       var pext = (r.p_ext!=null && r.p_ext!=="") ? r.p_ext : r.p_full;
       h += '<tr data-id="'+r.id+'">'
-        + '<td><b>'+esc(r.study_code||"—")+'</b>'
-        +   (r.note?'<div class="sublab">'+esc(r.note)+'</div>':'')+'</td>'
+        + '<td><b>'+esc(r.name||"—")+'</b>'
+        +   (r.study_code?'<div class="sublab">研究编号 '+esc(r.study_code)+'</div>':'')
+        +   (r.mrn?'<div class="sublab">住院/检查号 '+esc(r.mrn)+'</div>':'')+'</td>'
         + '<td>'+esc(String(r.saved_at||"").replace("T"," ").slice(5,16))
         +   '<div class="sublab">'+esc(r.site)+'</div></td>'
         + '<td><b>'+(r.age==null?"—":r.age)+'</b> '+(r.male===1?"男":r.male===0?"女":"—")
@@ -737,11 +745,14 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     var site = ($("site").value||"").trim();
     if(!site){ toast("请先填写站点码"); $("site").focus(); return; }
     var v = lastCalc.v;
-    if(!v.study_code){ toast("请填写研究编号（去标识编号，不要填姓名）"); $("studyCode").focus(); return; }
+    if(!v.name){ toast("请填写患者姓名（用于回填病理，仅存本机）"); $("name").focus(); return; }
+    var rid = "r"+Date.now()+Math.floor(Math.random()*1000);
     var rec = {
-      id: "r"+Date.now()+Math.floor(Math.random()*1000),
+      id: rid,
       site: site.slice(0,20),
-      study_code: v.study_code,
+      name: v.name,
+      mrn: v.mrn,
+      study_code: v.study_code || ("AUTO-"+rid),
       note: v.note,
       saved_at: nowISO(),
       model: "4var-main+8var-ext",
@@ -753,7 +764,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       p_ext: lastCalc.resFull.ok ? Math.round(lastCalc.resFull.p*1e6)/1e6 : "",
       band_main: lastCalc.resSimple.ok ? band(SIMPLE, lastCalc.resSimple.p).text : "",
       band_ext: lastCalc.resFull.ok ? band(FULL, lastCalc.resFull.p).text : "",
-      calculator_version: "v1.8.2",
+      calculator_version: "v1.8.3",
       pathology: ""
     };
     recs.push(rec); persistRecs(); renderRecs();
@@ -1000,7 +1011,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     exportCsv:function(m){ return exportCsv(m); }, getRecs:function(){ return recs; },
     importJson:function(t){ return importJson(t); }, storePath:function(){ return storePathHtml(); },
     yOf:yOf, outcomeType:outcomeType, eligibleOf:eligibleOf, exclusionReason:exclusionReason,
-    band:band, PATH_OPTS:PATH_OPTS, migrate:migrate};
+    band:band, PATH_OPTS:PATH_OPTS, migrate:migrate, backupJson:backupJson};
 })();
 </script>
 </body>
