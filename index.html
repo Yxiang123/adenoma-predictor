@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08693C">
-<title>结直肠腺瘤风险预测（研究版 v1.8.3）</title>
+<title>结直肠腺瘤风险预测（研究版 v1.9.0）</title>
 <style>
 :root{
   --green:#08693C; --ink:#1F2321; --muted:#5E6A63;
@@ -143,8 +143,8 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 <header>
   <div class="kicker">COLORECTAL ADENOMA · RISK CALCULATOR</div>
   <h1>结肠镜前结直肠腺瘤风险预测</h1>
-  <div class="sub">研究用途原型 · 主模型 4 项 / 扩展模型 8 项 · 不构成诊断、治疗或筛查建议</div>
-  <span class="ver">研究版 v1.8.3</span>
+  <div class="sub">研究用途原型 · 主模型 4 项 / 研究扩展模型 7 项 · 不构成诊断、治疗或筛查建议</div>
+  <span class="ver">研究版 v1.9.0</span>
 </header>
 
 <main>
@@ -157,7 +157,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
         <b>纳入标准</b>　① 年龄 ≥ 18 岁；② 波士顿肠道准备评分（BBPS）≥ 6 分，肠道准备充分；③ 已签署知情同意书。<br>
         <b>排除标准</b>　① 临床资料或实验室检查资料缺失；② 既往恶性肿瘤、炎症性肠病；③ 长期使用糖皮质激素等药物；
         ④ 既往消化道息肉治疗史。<br>
-        <b>入组流程</b>　中心 1 全样本 <b>807 例</b>进入四变量主模型；其中八项均完整的 <b>707 例</b>进入八变量扩展模型。
+        <b>入组流程</b>　中心 1 全样本 <b>835 例</b>进入四变量主模型；其中粪便隐血已做的 <b>735 例</b>进入七项扩展模型（四项＋空腹血糖＋尿酸＋粪便隐血）。
         <b>预测目标</b>　仅针对病理明确结直肠传统腺瘤 vs 肠镜明确无息肉；增生性、炎性息肉、SSL/TSA、病理未明等不进入主结局。不能用于腺瘤与良性息肉的鉴别，也不能代表所有肠镜受检者。<b>不符合上述任一标准者，本页结果不适用。</b>
       </div>
     </details>
@@ -165,7 +165,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="card" id="form">
     <h2>基本信息</h2>
-    <p class="hint">缺项不补齐：主模型需 4 项齐全，扩展模型需 8 项齐全；缺项时该模型不出数</p>
+    <p class="hint">缺项不补齐：主模型需 4 项齐全，扩展模型需 7 项齐全；缺项时该模型不出数</p>
 
     <div class="field" id="modeField">
       <label>使用场景</label>
@@ -213,16 +213,6 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
           <option value="">请选择</option>
           <option value="1">男</option>
           <option value="0">女</option>
-        </select>
-      </div>
-    </div>
-    <div class="field">
-      <label>慢性萎缩性胃炎<small>扩展模型使用；胃镜诊断</small></label>
-      <div class="ctl">
-        <select id="cag">
-          <option value="">未知</option>
-          <option value="0">无</option>
-          <option value="1">有</option>
         </select>
       </div>
     </div>
@@ -325,33 +315,32 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     <details open>
       <summary>主模型（4 项，论文主线）</summary>
       <div class="body">
-        中心 1 全样本 <b>807 例</b>（腺瘤 419，51.9%）开发。变量：年龄、男性、血红蛋白、PLR；不插补缺失。<br>
-        表观 AUC <b>0.7105</b>；5 折 × 10 次重复交叉验证约 <b>0.704</b>。<br>
-        固定风险分层参考（完整 807 例）：低危 &lt;40%，实测腺瘤率 <b>29.1%</b>；中危 40% 至 &lt;60%，<b>49.2%</b>；高危 ≥60%，<b>72.3%</b>。这是模型内风险分层，不是临床决策阈值。<br>
-        <b>外部验证状态</b>：中心 2、中心 3 已完成统一结局和人工复核后的回顾性验证；不同中心判别与校准有差异，绝对概率不能直接迁移。具体数值与适用范围以论文为准，本页不单独展示外验 AUC。
+        中心 1 全样本 <b>835 例</b>（腺瘤 436，52.2%）开发。变量：年龄、男性、血红蛋白、PLR；不插补缺失。<br>
+        表观 AUC <b>0.707</b>；外层 5 折重复 3 次、内层 5 折调阈值，折外 AUC <b>0.701</b>；折外敏感度 61.8%、特异度 69.7%、Brier 0.220。<br>
+        风险分层参考（中心 1 交叉拟合）：低危 &lt;34.7%，实测腺瘤率 <b>29.8%</b>；中危 34.7% 至 &lt;54.5%，<b>41.2%</b>；高危 ≥54.5%，<b>69.0%</b>。这是模型内风险分层，不是临床决策阈值。<br>
+        <b>外部验证状态</b>：中心 2（179 例，67 事件）AUC <b>0.743</b>（95%CI 0.671–0.815）；中心 3（1,116 例，568 事件）AUC <b>0.730</b>（0.701–0.760）。这是初次外部验证后补充入院指征核查的回顾性队列，不是前瞻性验证；具体校准和阅读边界见下。
       </div>
     </details>
     <details>
-      <summary>研究扩展模型（8 项，仅中心 1 内部探索）</summary>
+      <summary>研究扩展模型（7 项，仅中心 1 内部探索）</summary>
       <div class="body">
-        中心 1 的 <b>707 例</b>（事件 345，48.8%）开发。在主模型四项基础上增加：慢性萎缩性胃炎、空腹血糖、尿酸、粪便隐血阳性。<br>
-        表观 AUC <b>0.7545</b>；5 折 × 10 次重复交叉验证 <b>0.7423</b>。同一 707 例上四变量 CV AUC 0.7036，八变量内部高约 0.039。<br>
-        固定风险分层参考（中心 1 同 707 例）：低危 &lt;36.2%，实测 23.1%；中危 36.2% 至 &lt;59.6%，46.1%；高危 ≥59.6%，77.2%。<br>
-        <b>局限</b>：中心 2、3 原始表有部分空腹血糖、尿酸、隐血字段，但最终候选队列内三项同时完整仅 43/649 与 50/1147，且无结构化 CAG；八变量没有同口径外部验证，仅作研究扩展，不能替代主模型或作临床使用。
+        中心 1 粪便隐血已做的 <b>735 例</b>（事件 361，49.1%）开发。在主模型四项基础上增加：空腹血糖、尿酸、粪便隐血阳性（含弱阳性）；不再纳入慢性萎缩性胃炎。<br>
+        表观 AUC <b>0.740</b>；同一批患者配对折外 AUC 四变量 0.694、七变量 <b>0.723</b>，ΔAUC +0.029（95%CI 0.009–0.050）；Brier 0.222 → 0.213。<br>
+        <b>局限</b>：七项只在中心 1 实测隐血者中比较，未做外部验证，也未定义固定风险层；实测者腺瘤比例 49.1%，未实测者 75.0%，可能存在选择偏倚。本模型仅作研究扩展，不能替代主模型或作临床使用。
       </div>
     </details>
     <details>
       <summary>外部验证状态与阅读边界</summary>
       <div class="body">
-        中心 2、3 的结果来自已统一结局并完成人工复核的回顾性候选队列，不是前瞻性、连续全人群验证；中心 2 的对照构成和事件率尤其特殊。<br>
-        主结局排除了良性非腺瘤性息肉等，因此本页不能用于评价“所有腺瘤 vs 非腺瘤”；中心 2、3 的绝对风险水平不同，固定风险层只能在相似人群内作相对排序，不能把低危理解为“可以不做肠镜”，也不能把高危理解为“必须做肠镜”。<br>
-        八变量没有同口径外部验证。v1.8.2 已撤下旧版中心 2、3 数字；对外论文定稿前，不把任何单点外验数字当作宣传或临床依据。
+        中心 2、3 的结果来自初次外部验证后补充入院指征核查的回顾性队列，不是前瞻性、连续全人群验证。中心 2 由 660 例调整为 179 例：排除 481 例有入院前病灶线索或复核排除者，事件数由 547 降至 67、事件率由 82.9% 降至 37.4%。中心 3 由 1,270 例调整为 1,116 例：排除 154 例（120 例来自主诉或病史规则，34 例来自 64 例人工复核），事件数由 707 降至 568、事件率由 55.7% 降至 50.9%。<br>
+        上述调整同时改变了 AUC：中心 2 由 0.649 升至 0.743，中心 3 由 0.726 升至 0.730。这是不同入组队列的结果，不能解释为模型本身变强。中心 2 原为低估、现为高估（平均预测 47.3%，实际 37.4%；校准截距 −0.490，斜率 1.033）；中心 3 平均预测 48.5%，实际 50.9%（校准截距 0.111，斜率 1.128）。<br>
+        主结局排除了良性非腺瘤性息肉等，因此本页不能用于评价“所有腺瘤 vs 非腺瘤”；中心 2、3 的绝对风险水平不同，固定风险层只能在相似人群内作相对排序，不能把低危理解为“可以不做肠镜”，也不能把高危理解为“必须做肠镜”。七项扩展模型没有同口径外部验证。
       </div>
     </details>
     <details>
       <summary>计算方式</summary>
       <div class="body">
-        主模型与扩展模型均为多变量 logistic 回归。输出是该模型入组标准内的模型估计概率，不是诊断或必须做肠镜的判断。<br>
+        主模型与扩展模型均为多变量 logistic 回归。输出是该模型入组标准内的模型估计概率，不是诊断或必须做肠镜的判断。扩展模型七项不含慢性萎缩性胃炎。<br>
         本页为纯前端研究原型，模型系数可在页面源代码中查看；不声称系数保密，也不声称已获医疗器械认证。
         隐血以“阴性”为参照，连续变量按原始值线性进入模型；缺项不补齐，不出数。
       </div>
@@ -365,12 +354,11 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       <summary>适用边界与隐私</summary>
       <div class="body">
     <div class="note">
-      <p><b>适用边界.</b> 开发队列为中心 1 结肠镜受检者（主模型 807 例，腺瘤率 51.9%）。
-      中心 2、3 经人工复核后的事件率分别约 82.9% 和 55.7%，绝对概率校准不稳定，换到其他中心或人群必须重新验证和本地再校准。</p>
-      <p><b>外部验证.</b> 主模型已完成中心 2、3 回顾性人工复核后的外部验证；但不是前瞻性验证，且主结局排除了良性息肉。
-      具体判别、校准和适用限制以论文为准，本页不展示单项数字。扩展模型八项没有同口径外部验证。</p>
-      <p><b>v1.8.3 变化.</b> 为便于回填病理，恢复在本机保存患者姓名与住院号/检查号；两者只在当前浏览器保存，CSV 与 JSON 导出不含。
-      四变量主模型、八变量仅内部扩展、结局编码、风险分层等与 v1.8.2 相同。</p>
+      <p><b>适用边界.</b> 开发队列为中心 1 结肠镜受检者（主模型 835 例，腺瘤率 52.2%）。
+      中心 2、3 补充入院指征核查后的事件率分别约 37.4% 和 50.9%；中心 2 模型高估绝对风险，中心 3 校准斜率 1.128。换到其他中心或人群必须重新验证和本地再校准。</p>
+      <p><b>外部验证.</b> 主模型已在中心 2、3 最新队列中完成固定系数外部验证；但不是前瞻性验证，且主结局排除了良性息肉。
+      队列调整及判别、校准数值见“外部验证状态与阅读边界”。扩展模型七项没有同口径外部验证。</p>
+      <p><b>v1.9.0 变化.</b> 采用 2026-12-27 复现手册835 口径：主模型在中心 1 835 例重新拟合；扩展模型改为中心 1 实测隐血 735 例的七项模型（四项＋空腹血糖＋尿酸＋隐血），不再使用慢性萎缩性胃炎；更新判阳阈值与风险分层界值，并公开最新外验数值与队列调整说明。</p>
       <p><b>隐私。</b> 页面计算全部在本机浏览器内完成，<b>不上传、不联网</b>；中心版记录只存本机浏览器，个人模式不保存任何信息。</p>
     </div>
       </div>
@@ -379,7 +367,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="foot">
     研究用途原型，不构成诊断、治疗或筛查建议。<br>
-    v1.8.3 · 更新 2026-12-22 · 主模型四变量；姓名与住院号仅存本机用于回填病理
+    v1.9.0 · 更新 2026-12-27 · 主模型四变量（835例）；扩展模型七项（735例，仅内部探索）
   </div>
 </main>
 
@@ -388,25 +376,27 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   "use strict";
 
   var FULL = {
-    id:"full", name:"研究扩展模型 · 8 项（仅内部探索）",
-    vars:["age","male","cag","hgb","plr","fpg","ua","ob"],
-    intercept:-5.329823,
-    coef:{age:0.049226, male:0.488068, cag:0.541890, hgb:0.006071, plr:-0.003276,
-          fpg:0.106643, ua:0.003061, ob:1.092229},
-    n:707, events:345, aucApp:0.7545, aucCv:0.7423,
-    cutLow:0.362, cutHigh:0.596
+    id:"full", name:"研究扩展模型 · 7 项（仅内部探索）",
+    vars:["age","male","hgb","plr","fpg","ua","ob"],
+    intercept:-5.10600636668636,
+    coef:{age:0.0523011764598626, male:0.530354850061698, hgb:0.00614886457554629,
+          plr:-0.00349526850271302, fpg:0.0693498257289592, ua:0.00290189379014524,
+          ob:1.09742187982223},
+    n:735, events:361, aucApp:0.7398, aucCv:0.7226,
+    cutLow:null, cutHigh:null
   };
 
   var SIMPLE = {
     id:"simple", name:"主模型 · 4 项",
     vars:["age","male","hgb","plr"],
-    intercept:-4.202139,
-    coef:{age:0.057141, male:0.799287, hgb:0.008088, plr:-0.002746},
-    n:807, events:419, aucApp:0.7105, aucCv:0.7043,
-    cutLow:0.40, cutHigh:0.60
+    intercept:-4.16848021530517,
+    coef:{age:0.0569051536234151, male:0.773887874015004, hgb:0.00830689435234918,
+          plr:-0.00293298891471587},
+    n:835, events:436, aucApp:0.7072, aucCv:0.7014,
+    cutLow:0.3468175611701794, cutHigh:0.5449369822115819
   };
 
-  var LABEL = {age:"年龄", male:"性别", cag:"萎缩性胃炎", hgb:"血红蛋白", plr:"PLR",
+  var LABEL = {age:"年龄", male:"性别", hgb:"血红蛋白", plr:"PLR",
                fpg:"空腹血糖", ua:"尿酸", ob:"粪便隐血"};
 
   var $ = function(id){ return document.getElementById(id); };
@@ -449,7 +439,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   function readInputs(){
     var raw = {
-      age:$("age").value, male:$("male").value, cag:$("cag").value,
+      age:$("age").value, male:$("male").value,
       hgb:$("hgb").value, plt:$("plt").value, l:$("l").value,
       fpg:$("fpg").value, ua:$("ua").value,
       ob:$("ob").value
@@ -459,7 +449,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       mrn: ($("mrn").value||"").trim().slice(0,24),
       study_code: ($("studyCode").value||"").trim().slice(0,24),
       note: ($("note").value||"").trim().slice(0,60),
-      age:num(raw.age), male:num(raw.male), cag:num(raw.cag),
+      age:num(raw.age), male:num(raw.male),
       hgb:num(raw.hgb), fpg:num(raw.fpg), ua:num(raw.ua), ob:num(raw.ob)
     };
     var plt = num(raw.plt), lym = num(raw.l);
@@ -492,9 +482,14 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   }
 
   function band(model, p){
+    if(model.cutLow==null || model.cutHigh==null) return null;
     if(p < model.cutLow)  return {cls:"b-low",  text:"低危"};
     if(p < model.cutHigh) return {cls:"b-mid",  text:"中危"};
     return {cls:"b-high", text:"高危"};
+  }
+  function bandText(model, p){
+    var b = band(model, p);
+    return b ? b.text : "";
   }
 
   function card(model, res, primary){
@@ -515,7 +510,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     return '<div class="r'+(primary?' primary':'')+'">'
       + '<div class="t">'+model.name+'</div>'
       + '<div class="big">'+pct.toFixed(1)+'<span>%</span></div>'
-      + '<div><span class="badge '+b.cls+'">'+b.text+'</span></div>'
+      + (b ? '<div><span class="badge '+b.cls+'">'+b.text+'</span></div>' : '')
       + '<div class="meta">开发 '+model.n+' 例 / 事件 '+model.events
       + ' ｜ 表观 AUC '+model.aucApp.toFixed(3)
       + ' ｜ CV AUC '+model.aucCv.toFixed(3)
@@ -545,7 +540,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       resFull = predict(FULL, v);
       resSimple = predict(SIMPLE, v);
       if(!resFull.ok)
-        warn.push("扩展模型需要 8 项齐全；当前缺少：" + resFull.missing.map(function(k){ return LABEL[k]||k; }).join("、")
+        warn.push("扩展模型需要 7 项齐全；当前缺少：" + resFull.missing.map(function(k){ return LABEL[k]||k; }).join("、")
                 + "。缺项不补齐，该模型不出数（可先用主模型）。");
       if(!resSimple.ok)
         warn.push("主模型需要年龄、性别、血红蛋白、PLR（血小板与淋巴细胞）；当前缺少："
@@ -562,9 +557,9 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
          + '</div>';
 
     html += '<div class="card"><div class="note">'
-         + '<p><b>怎么读这个数.</b> 主模型固定分层参考（开发队列 807 例）：低危 &lt;40%，实测腺瘤率 29.1%；'
-         + '中危 40% 至 &lt;60%，49.2%；高危 ≥60%，72.3%。扩展模型（中心 1 同 707 例）：'
-         + '低危 &lt;36.2%，23.1%；中危 36.2% 至 &lt;59.6%，46.1%；高危 ≥59.6%，77.2%。'
+         + '<p><b>怎么读这个数.</b> 主模型风险分层参考（中心 1 交叉拟合，835 例）：低危 &lt;34.7%，实测腺瘤率 29.8%；'
+         + '中危 34.7% 至 &lt;54.5%，41.2%；高危 ≥54.5%，69.0%。扩展模型（中心 1 实测隐血 735 例）'
+         + '只报告估计概率，目前没有定义固定风险层，也没有外部验证。'
          + '这些是模型内风险分层，不是临床决策阈值。数值是模型估计概率，不是“必须做肠镜”的判断；'
          + '不同中心校准不同，不能直接比较或照搬绝对风险。</p>'
          + (isPersonal()
@@ -582,7 +577,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   function reset(keepSite){
     ["name","mrn","studyCode","note","age","hgb","plt","l","fpg","ua"].forEach(function(k){ $(k).value=""; });
-    ["male","cag","ob"].forEach(function(k){ $(k).value=""; });
+    ["male","ob"].forEach(function(k){ $(k).value=""; });
     $("plrOut").textContent = "—";
     $("resultBox").innerHTML = "";
     $("warnBox").innerHTML = "";
@@ -755,16 +750,16 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       study_code: v.study_code || ("AUTO-"+rid),
       note: v.note,
       saved_at: nowISO(),
-      model: "4var-main+8var-ext",
-      age: v.age, male: v.male, cag: v.cag,
+      model: "4var-main+7var-ext",
+      age: v.age, male: v.male, cag: null,
       hgb: v.hgb, plt: v.plt, lym: v.l,
       plr: (v.plr==null)?"":Math.round(v.plr*100)/100,
       fpg: v.fpg, ua: v.ua, ob: v.ob,
       p_main: lastCalc.resSimple.ok ? Math.round(lastCalc.resSimple.p*1e6)/1e6 : "",
       p_ext: lastCalc.resFull.ok ? Math.round(lastCalc.resFull.p*1e6)/1e6 : "",
-      band_main: lastCalc.resSimple.ok ? band(SIMPLE, lastCalc.resSimple.p).text : "",
-      band_ext: lastCalc.resFull.ok ? band(FULL, lastCalc.resFull.p).text : "",
-      calculator_version: "v1.8.3",
+      band_main: lastCalc.resSimple.ok ? bandText(SIMPLE, lastCalc.resSimple.p) : "",
+      band_ext: lastCalc.resFull.ok ? bandText(FULL, lastCalc.resFull.p) : "",
+      calculator_version: "v1.9.0",
       pathology: ""
     };
     recs.push(rec); persistRecs(); renderRecs();
@@ -896,10 +891,10 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       row.p_ext  = (r.p_ext!==undefined && r.p_ext!=="") ? r.p_ext : r.p_full;
       row.band_main = (r.band_main!==undefined && r.band_main!=="") ? r.band_main
                     : ((r.band_simple!==undefined && r.band_simple!=="") ? r.band_simple
-                    : (row.p_main!=null && row.p_main!=="" ? band(SIMPLE, Number(row.p_main)).text : ""));
+                    : (row.p_main!=null && row.p_main!=="" ? bandText(SIMPLE, Number(row.p_main)) : ""));
       row.band_ext = (r.band_ext!==undefined && r.band_ext!=="") ? r.band_ext
                    : ((r.band_full!==undefined && r.band_full!=="") ? r.band_full
-                   : (row.p_ext!=null && row.p_ext!=="" ? band(FULL, Number(row.p_ext)).text : ""));
+                   : (row.p_ext!=null && row.p_ext!=="" ? bandText(FULL, Number(row.p_ext)) : ""));
       row.y_adenoma = yOf(r.pathology);
       row.outcome_type = outcomeType(r.pathology);
       row.eligible = eligibleOf(r.pathology);
