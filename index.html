@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08693C">
-<title>结直肠腺瘤风险预测（研究版 v1.9.2）</title>
+<title>结直肠腺瘤风险预测（研究版 v1.9.3）</title>
 <style>
 :root{
   --green:#08693C; --ink:#1F2321; --muted:#5E6A63;
@@ -133,6 +133,14 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   color:#A23B2E;border:1px solid #F0D5D1;box-shadow:none;font-weight:600}
 .cnt{display:inline-block;padding:1px 8px;border-radius:999px;background:#EEF6F1;color:var(--green);
   font-size:12px;font-weight:700;margin-left:6px}
+.reclist{margin:10px 0 2px;border-top:1px solid #EFF3F0}
+.reclist > summary{padding:12px 0;font-size:13px}
+.reclist > .body{padding:0 0 8px}
+.recbtns.recfilters{margin:0 0 8px}
+.recbtns button.recfilter{font-size:13px;padding:9px 8px;background:#fff;color:var(--ink);
+  border:1px solid var(--line);box-shadow:none;font-weight:600}
+.recbtns button.recfilter.active{background:var(--green);color:#fff;border-color:var(--green)}
+.recviewempty{font-size:12.5px;color:var(--muted);padding:10px 0 4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#08693C;color:#fff;
   padding:10px 18px;border-radius:10px;font-size:13.5px;z-index:99;opacity:0;pointer-events:none;
   transition:opacity .18s;box-shadow:0 6px 18px rgba(8,105,60,.25)}
@@ -144,7 +152,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   <div class="kicker">COLORECTAL ADENOMA · RISK CALCULATOR</div>
   <h1>结肠镜前结直肠腺瘤风险预测</h1>
   <div class="sub">研究用途原型 · 主模型 4 项 / 研究扩展模型 7 项 · 不构成诊断、治疗或筛查建议</div>
-  <span class="ver">研究版 v1.9.2</span>
+  <span class="ver">研究版 v1.9.3</span>
 </header>
 
 <main>
@@ -294,7 +302,17 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
         <p class="hint">姓名、住院号/检查号只存本机用于回填病理；导出只含研究编号与核对备注，不含姓名、住院号。</p>
         <div class="patwarn" id="patWarn"></div>
         <div class="recbtns"><button id="clearRecs" class="ghost danger">清空全部记录</button></div>
-        <div id="recBox"></div>
+        <details class="fold reclist" id="recListFold">
+          <summary>患者记录 <span class="cnt" id="recListCount">0</span></summary>
+          <div class="body">
+            <div class="recbtns recfilters" id="recFilterBar">
+              <button type="button" id="recFilterPending" class="ghost recfilter" data-recview="pending">待回填（0）</button>
+              <button type="button" id="recFilterDone" class="ghost recfilter" data-recview="done">已完成（0）</button>
+              <button type="button" id="recFilterAll" class="ghost recfilter" data-recview="all">全部（0）</button>
+            </div>
+            <div id="recBox"></div>
+          </div>
+        </details>
         <div class="note" style="margin-top:6px">
           <p>记录只存在于<b>本机浏览器</b>，不上传、不联网。换电脑、清缓存会丢失，请每月导出一次备份。</p>
         </div>
@@ -363,7 +381,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="foot">
     研究用途原型，不构成诊断、治疗或筛查建议。<br>
-    v1.9.2 · 更新 2026-12-28 · 主模型四变量（835例）；扩展模型七项（735例，仅内部探索）
+    v1.9.3 · 更新 2026-12-29 · 主模型四变量（835例）；扩展模型七项（735例，仅内部探索）
   </div>
 </main>
 
@@ -673,24 +691,57 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     return h;
   }
 
+  var recView = "pending";
+  function isRecDone(r){ return !!r.pathology; }
+  function recCounts(){
+    var done = recs.filter(isRecDone).length;
+    return {total:recs.length, done:done, pending:recs.length-done};
+  }
+  function visibleRecs(){
+    if(recView === "done") return recs.filter(isRecDone);
+    if(recView === "pending") return recs.filter(function(r){ return !isRecDone(r); });
+    return recs;
+  }
+  function setRecView(v){
+    if(v !== "pending" && v !== "done" && v !== "all") return;
+    recView = v;
+    renderRecs();
+  }
+
   function renderRecs(){
-    $("recCount").textContent = String(recs.length);
+    var cnt = recCounts();
+    if($("recCount")) $("recCount").textContent = recs.length
+      ? ("待回填 "+cnt.pending+" / 已完成 "+cnt.done) : "0";
+    if($("recListCount")) $("recListCount").textContent = String(cnt.total);
+    if($("recFilterPending")) $("recFilterPending").textContent = "待回填（"+cnt.pending+"）";
+    if($("recFilterDone"))    $("recFilterDone").textContent    = "已完成（"+cnt.done+"）";
+    if($("recFilterAll"))     $("recFilterAll").textContent     = "全部（"+cnt.total+"）";
+    var filterBtn = {pending:$("recFilterPending"), done:$("recFilterDone"), all:$("recFilterAll")};
+    for(var key in filterBtn){
+      if(filterBtn[key]) filterBtn[key].className = "ghost recfilter"+(recView===key?" active":"");
+    }
     updatePatWarn();
     renderStore();
-    var done = recs.filter(function(r){ return !!r.pathology; }).length;
-    if($("exportDone")) $("exportDone").textContent = "导出已完成（"+done+"）";
-    if($("exportAll"))  $("exportAll").textContent  = "导出全部（"+recs.length+"）";
+    if($("exportDone")) $("exportDone").textContent = "导出已完成（"+cnt.done+"）";
+    if($("exportAll"))  $("exportAll").textContent  = "导出全部（"+cnt.total+"）";
     var box = $("recBox");
     if(!recs.length){
       box.innerHTML = '<div class="note"><p style="margin:0">还没有记录。填完表点「计算风险」，'
                     + '再点「保存本条记录」。</p></div>';
       return;
     }
+    var list = visibleRecs();
+    if(!list.length){
+      box.innerHTML = '<div class="recviewempty">'
+        + (recView==="pending" ? "没有待回填的记录。" : (recView==="done" ? "还没有已完成的记录。" : "没有记录。"))
+        + '</div>';
+      return;
+    }
     var h = '<div class="recwrap"><table class="rec"><thead><tr>'
           + '<th>患者 / 研究编号</th><th>时间 / 站点</th><th>年龄·性别 · 化验</th>'
           + '<th>预测</th><th>病理 / 状态</th><th></th></tr></thead><tbody>';
-    for(var i=recs.length-1;i>=0;i--){
-      var r = recs[i];
+    for(var i=list.length-1;i>=0;i--){
+      var r = list[i];
       var lab = "HGB "+(r.hgb==null?"—":r.hgb)
               + " · PLR "+(r.plr===""||r.plr==null?"—":r.plr)
               + " · FPG "+(r.fpg==null?"—":r.fpg)
@@ -755,7 +806,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       p_ext: lastCalc.resFull.ok ? Math.round(lastCalc.resFull.p*1e6)/1e6 : "",
       band_main: lastCalc.resSimple.ok ? bandText(SIMPLE, lastCalc.resSimple.p) : "",
       band_ext: lastCalc.resFull.ok ? bandText(FULL, lastCalc.resFull.p) : "",
-      calculator_version: "v1.9.2",
+      calculator_version: "v1.9.3",
       pathology: ""
     };
     recs.push(rec); persistRecs(); renderRecs();
@@ -928,13 +979,16 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     var id = tr && tr.getAttribute("data-id");
     var rec = null; recs.forEach(function(r){ if(r.id===id) rec = r; });
     if(!rec) return;
+    var hadPath = !!rec.pathology;
     rec.pathology = t.value;
     var o = tr.querySelector("input[data-other]");
     if(o){
-      if(t.value === "其他腺瘤"){ o.className = "other on"; o.focus(); }
+      if(t.value === "其他传统腺瘤" || t.value === "其他（备注）"){ o.className = "other on"; o.focus(); }
       else { o.className = "other"; o.value = ""; rec.pathology_note = ""; }
     }
-    persistRecs(); updatePatWarn();
+    persistRecs(); renderRecs();
+    if(!hadPath && rec.pathology) toast("已标记完成，移入「已完成」");
+    else if(hadPath && !rec.pathology) toast("已清空病理，移回「待回填」");
   });
   $("recBox").addEventListener("input", function(e){
     var t = e.target;
@@ -987,6 +1041,10 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     if(!confirm("确定清空全部 "+recs.length+" 条记录？已导出的请确认文件还在。")) return;
     recs = []; persistRecs(); renderRecs(); toast("已清空");
   });
+  ["recFilterPending","recFilterDone","recFilterAll"].forEach(function(id){
+    var b = $(id);
+    if(b) b.addEventListener("click", function(){ setRecView(b.getAttribute("data-recview")); });
+  });
   renderRecs();
 
   ["plt","l"].forEach(function(k){
@@ -1002,7 +1060,9 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     exportCsv:function(m){ return exportCsv(m); }, getRecs:function(){ return recs; },
     importJson:function(t){ return importJson(t); }, storePath:function(){ return storePathHtml(); },
     yOf:yOf, outcomeType:outcomeType, eligibleOf:eligibleOf, exclusionReason:exclusionReason,
-    band:band, PATH_OPTS:PATH_OPTS, migrate:migrate, backupJson:backupJson};
+    band:band, PATH_OPTS:PATH_OPTS, migrate:migrate, backupJson:backupJson,
+    setRecordView:setRecView, getRecordView:function(){ return recView; },
+    visibleRecs:function(){ return visibleRecs().slice(); }};
 })();
 </script>
 </body>
