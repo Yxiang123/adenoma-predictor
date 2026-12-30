@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08693C">
-<title>结直肠腺瘤风险预测（研究版 v1.9.3）</title>
+<title>结直肠腺瘤风险预测（研究版 v1.9.4）</title>
 <style>
 :root{
   --green:#08693C; --ink:#1F2321; --muted:#5E6A63;
@@ -152,20 +152,21 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   <div class="kicker">COLORECTAL ADENOMA · RISK CALCULATOR</div>
   <h1>结肠镜前结直肠腺瘤风险预测</h1>
   <div class="sub">研究用途原型 · 主模型 4 项 / 研究扩展模型 7 项 · 不构成诊断、治疗或筛查建议</div>
-  <span class="ver">研究版 v1.9.3</span>
+  <span class="ver">研究版 v1.9.4</span>
 </header>
 
 <main>
   <div class="card" id="population">
     <h2>研究人群 · 纳入与排除标准</h2>
-    <p class="hint">仅适用于本研究入组标准内的成人；不是全人群筛查或临床决策工具</p>
+    <p class="hint">仅适用于同时符合下列研究入组标准、并在结肠镜诊断前使用本页的成人；不是全人群筛查或临床决策工具</p>
     <details open>
       <summary>完整纳入与排除标准</summary>
       <div class="body">
         <b>纳入标准</b>　① 年龄 ≥ 18 岁；② 波士顿肠道准备评分（BBPS）≥ 6 分，肠道准备充分；③ 已签署知情同意书。<br>
-        <b>排除标准</b>　① 临床资料或实验室检查资料缺失；② 既往恶性肿瘤、炎症性肠病；③ 长期使用糖皮质激素等药物；
-        ④ 既往消化道息肉治疗史。<br>
-        <b>入组流程</b>　中心 1 全样本 <b>835 例</b>进入四变量主模型；其中粪便隐血已做的 <b>735 例</b>进入七项扩展模型（四项＋空腹血糖＋尿酸＋粪便隐血）。
+        <b>排除标准</b>　① 关键临床或实验室资料缺失（按原始研究方案判定；单纯粪便隐血未做或缺失见下方说明）；② 既往恶性肿瘤、炎症性肠病；③ 长期使用糖皮质激素等药物；
+        ④ 既往消化道息肉治疗史；⑤ 本次入院前已在门诊或外院结肠镜检查发现息肉或腺瘤，此次为治疗性入院。<br>
+        <b>资料完整性说明</b>　主模型要求年龄、性别、HGB、血小板计数和淋巴细胞计数（用于计算 PLR）完整；七项扩展模型另要求空腹血糖、尿酸和粪便隐血完整。缺项时该模型不出数，不填补。粪便隐血未做或缺失只不进入七项扩展，不据此排除主模型。<br>
+        <b>入组流程</b>　中心 1 全样本 <b>835 例</b>进入四变量主模型（四项完整）；其中粪便隐血已做的 <b>735 例</b>进入七项扩展模型（四项＋空腹血糖＋尿酸＋粪便隐血）。中心 2、3 为固定系数的回顾性外部验证。<br>
         <b>预测目标</b>　仅针对病理明确结直肠传统腺瘤 vs 肠镜明确无息肉；增生性、炎性息肉、SSL/TSA、病理未明等不进入主结局。不能用于腺瘤与良性息肉的鉴别，也不能代表所有肠镜受检者。<b>不符合上述任一标准者，本页结果不适用。</b>
       </div>
     </details>
@@ -335,7 +336,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       <div class="body">
         中心 1 全样本 <b>835 例</b>（腺瘤 436，52.2%）开发。变量：年龄、男性、血红蛋白、PLR；不插补缺失。<br>
         表观 AUC <b>0.707</b>；外层 5 折重复 3 次、内层 5 折调阈值，折外 AUC <b>0.701</b>；折外敏感度 61.8%、特异度 69.7%、Brier 0.220。<br>
-        风险分层参考（中心 1 交叉拟合）：低危 &lt;34.7%，实测腺瘤率 <b>29.8%</b>；中危 34.7% 至 &lt;54.5%，<b>41.2%</b>；高危 ≥54.5%，<b>69.0%</b>。这是模型内风险分层，不是临床决策阈值。<br>
+        风险分层参考（中心 1 交叉拟合）：低危 p&lt;0.3468175612，实测腺瘤率 <b>29.8%</b>；中危 0.3468175612&le;p&le;0.5449369822，<b>41.2%</b>；高危 p&gt;0.5449369822，<b>69.0%</b>。这是模型内风险分层，不是临床决策阈值。<br>
         <b>外部验证</b>：中心 2（179 例，67 事件）AUC <b>0.743</b>（95%CI 0.671–0.815）；中心 3（1,116 例，568 事件）AUC <b>0.730</b>（0.701–0.760）。中心 2、3 为回顾性外部验证；不是前瞻性验证，具体校准和适用边界以论文为准。
       </div>
     </details>
@@ -381,7 +382,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
 
   <div class="foot">
     研究用途原型，不构成诊断、治疗或筛查建议。<br>
-    v1.9.3 · 更新 2026-12-29 · 主模型四变量（835例）；扩展模型七项（735例，仅内部探索）
+    v1.9.4 · 更新 2026-12-29 · 主模型四变量（835例）；扩展模型七项（735例，仅内部探索）
   </div>
 </main>
 
@@ -498,7 +499,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   function band(model, p){
     if(model.cutLow==null || model.cutHigh==null) return null;
     if(p < model.cutLow)  return {cls:"b-low",  text:"低危"};
-    if(p < model.cutHigh) return {cls:"b-mid",  text:"中危"};
+    if(p <= model.cutHigh) return {cls:"b-mid",  text:"中危"};
     return {cls:"b-high", text:"高危"};
   }
   function bandText(model, p){
@@ -571,8 +572,8 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
          + '</div>';
 
     html += '<div class="card"><div class="note">'
-         + '<p><b>怎么读这个数.</b> 主模型风险分层参考（中心 1 交叉拟合，835 例）：低危 &lt;34.7%，实测腺瘤率 29.8%；'
-         + '中危 34.7% 至 &lt;54.5%，41.2%；高危 ≥54.5%，69.0%。扩展模型（中心 1 实测隐血 735 例）'
+         + '<p><b>怎么读这个数.</b> 主模型风险分层参考（中心 1 交叉拟合，835 例）：低危 p&lt;0.3468175612，实测腺瘤率 29.8%；'
+         + '中危 0.3468175612&le;p&le;0.5449369822，41.2%；高危 p&gt;0.5449369822，69.0%。扩展模型（中心 1 实测隐血 735 例）'
          + '只报告估计概率，目前没有定义固定风险层，也没有外部验证。'
          + '这些是模型内风险分层，不是临床决策阈值。数值是模型估计概率，不是“必须做肠镜”的判断；'
          + '不同中心校准不同，不能直接比较或照搬绝对风险。</p>'
@@ -602,12 +603,15 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
   /* ================= 记录与导出 ================= */
   var LS_REC = "adenoma_records_v1", LS_SITE = "adenoma_site_v1";
   var recs = loadRecs();
-  /* 病理分类：第一个空值代表“未回报”。只有“无息肉”和明确传统腺瘤进入主结局。 */
+  /* 病理分类：第一个空值代表“未回报”。只有三类明确传统腺瘤计为阳性；未分型和待复核的其他腺瘤均不计阳性或阴性。 */
   var PATH_OPTS = ["", "无息肉", "管状腺瘤", "绒毛状管状腺瘤", "绒毛状腺瘤",
-                   "腺瘤（未分型）", "其他传统腺瘤", "增生性息肉", "炎性息肉", "SSL/TSA",
+                   "腺瘤（未分型）", "其他腺瘤（待复核）", "增生性息肉", "炎性息肉", "SSL/TSA",
                    "其他良性非腺瘤性病变", "有息肉但病理未明", "未完成肠镜", "其他（备注）"];
-  var ADENOMA = {"管状腺瘤":1, "绒毛状管状腺瘤":1, "绒毛状腺瘤":1,
-                 "腺瘤（未分型）":1, "其他传统腺瘤":1};
+  var PATH_LABEL = {"腺瘤（未分型）":"腺瘤（未分型，待补分型）",
+                    "其他腺瘤（待复核）":"其他腺瘤（待复核，不计阳性）"};
+  function pathLabel(p){ return PATH_LABEL[p] || p || "未回报"; }
+  function isPendingPath(p){ return p === "腺瘤（未分型）" || p === "其他腺瘤（待复核）"; }
+  var ADENOMA = {"管状腺瘤":1, "绒毛状管状腺瘤":1, "绒毛状腺瘤":1};
   var BENIGN = {"增生性息肉":1, "炎性息肉":1, "SSL/TSA":1, "其他良性非腺瘤性病变":1};
   function yOf(p){
     if(p==null || p==="") return "";
@@ -619,6 +623,8 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     if(p==null || p==="") return "";
     if(p in ADENOMA) return "adenoma";
     if(p==="无息肉") return "no_polyp";
+    if(p==="腺瘤（未分型）") return "adenoma_subtype_pending";
+    if(p==="其他腺瘤（待复核）") return "adenoma_other_pending";
     if(p in BENIGN) return "benign_non_adenomatous";
     if(p==="有息肉但病理未明") return "pathology_unspecified";
     if(p==="未完成肠镜") return "incomplete_colonoscopy";
@@ -636,12 +642,15 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     if(p==="有息肉但病理未明") return "病理未明";
     if(p==="未完成肠镜") return "未完成肠镜";
     if(p==="其他（备注）") return "其他";
+    if(p==="腺瘤（未分型）") return "病理分型未明，待补分型";
+    if(p==="其他腺瘤（待复核）") return "其他腺瘤，待病理复核";
     return "";
   }
   /* 旧版本值迁移 */
   function migrate(r){
     var m = {"腺瘤":"腺瘤（未分型）", "无腺瘤":"无息肉", "非腺瘤息肉":"其他良性非腺瘤性病变",
-             "非腺瘤性息肉":"其他良性非腺瘤性病变", "其他腺瘤":"其他传统腺瘤"};
+             "非腺瘤性息肉":"其他良性非腺瘤性病变", "其他腺瘤":"其他腺瘤（待复核）",
+             "其他传统腺瘤":"其他腺瘤（待复核）"};
     if(r.pathology && m[r.pathology]) r.pathology = m[r.pathology];
     if(r.pathology_note === undefined) r.pathology_note = "";
     /* 旧版记录若没有研究编号，自动补一个匿名旧记录编号；姓名、住院号继续仅留本机用于回填病理。 */
@@ -683,10 +692,10 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     var h = '<select data-path>';
     for(var i=0;i<PATH_OPTS.length;i++){
       var o = PATH_OPTS[i];
-      h += '<option value="'+o+'"'+(o===cur?" selected":"")+'>'+(o||"未回报")+'</option>';
+      h += '<option value="'+o+'"'+(o===cur?" selected":"")+'>'+esc(pathLabel(o))+'</option>';
     }
     h += '</select>';
-    h += '<input class="other'+(cur==="其他传统腺瘤"||cur==="其他（备注）"||note?" on":"")+'" data-other placeholder="填写类型或说明"'
+    h += '<input class="other'+(cur==="其他腺瘤（待复核）"||cur==="其他（备注）"||note?" on":"")+'" data-other placeholder="填写类型或说明"'
        + ' value="'+esc(note||"")+'">';
     return h;
   }
@@ -762,7 +771,9 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
         +   '<div class="sublab">扩展 '+(pext==null || pext==="" ? "—" : r2(pext*100,1)+"%")+'</div></td>'
         + '<td>'+pathSelect(r.pathology||"", r.pathology_note||"")
         +   '<div class="sublab">'+(r.pathology
-              ? '<span class="tag ok">✓ 完成</span>'
+              ? (isPendingPath(r.pathology)
+                 ? '<span class="tag wait">已填 · '+(r.pathology==="腺瘤（未分型）"?"待补分型":"待复核")+'</span>'
+                 : '<span class="tag ok">✓ 完成</span>')
               : '<span class="tag wait">待回填</span>')+'</div></td>'
         + '<td><button class="del" data-del="'+r.id+'">删</button></td>'
         + '</tr>';
@@ -806,7 +817,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
       p_ext: lastCalc.resFull.ok ? Math.round(lastCalc.resFull.p*1e6)/1e6 : "",
       band_main: lastCalc.resSimple.ok ? bandText(SIMPLE, lastCalc.resSimple.p) : "",
       band_ext: lastCalc.resFull.ok ? bandText(FULL, lastCalc.resFull.p) : "",
-      calculator_version: "v1.9.3",
+      calculator_version: "v1.9.4",
       pathology: ""
     };
     recs.push(rec); persistRecs(); renderRecs();
@@ -983,7 +994,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     rec.pathology = t.value;
     var o = tr.querySelector("input[data-other]");
     if(o){
-      if(t.value === "其他传统腺瘤" || t.value === "其他（备注）"){ o.className = "other on"; o.focus(); }
+      if(t.value === "其他腺瘤（待复核）" || t.value === "其他（备注）"){ o.className = "other on"; o.focus(); }
       else { o.className = "other"; o.value = ""; rec.pathology_note = ""; }
     }
     persistRecs(); renderRecs();
@@ -1060,6 +1071,7 @@ table.rec button.del{width:auto;padding:5px 10px;font-size:12px;line-height:1.1;
     exportCsv:function(m){ return exportCsv(m); }, getRecs:function(){ return recs; },
     importJson:function(t){ return importJson(t); }, storePath:function(){ return storePathHtml(); },
     yOf:yOf, outcomeType:outcomeType, eligibleOf:eligibleOf, exclusionReason:exclusionReason,
+    pathLabel:pathLabel, isPendingPath:isPendingPath,
     band:band, PATH_OPTS:PATH_OPTS, migrate:migrate, backupJson:backupJson,
     setRecordView:setRecView, getRecordView:function(){ return recView; },
     visibleRecs:function(){ return visibleRecs().slice(); }};
